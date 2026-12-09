@@ -1479,6 +1479,13 @@
     function hideWebAddresses(text) {
       return String(text || '')
         .replace(/\s*\(?(?:(?:https?:\/\/|www\.)[^\s)]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s)]*)?)\)?/gi, '')
+        .replace(/\uE200cite[\uE201\uE202]?[^\uE201]*\uE201/gi, '')
+        .replace(/\u3010\s*(?:\d+(?:\s*\u2020[^\u3011]*)?|source|cite)[^\u3011]*\u3011/gi, '')
+        .replace(/\[(?:source|cite)\s*\d*\]|\[\s*\d+\s*\]/gi, '')
+        .replace(/\[([^\]]+)\]\(\s*\)/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
         .replace(/\s{2,}/g, ' ')
         .replace(/\(\s*\)/g, '')
         .replace(/\s+([,.;!?])/g, '$1')
