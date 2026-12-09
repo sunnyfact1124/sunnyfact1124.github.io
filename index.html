@@ -837,6 +837,7 @@
     let state = {
       currentStep: 1,
       selectedDrink: DRINK_DB['참이슬'],
+      isCustomDrink: false,
       recommendedDishes: [],
       rouletteDishes: [],
       recommendationSources: [],
@@ -1017,21 +1018,9 @@
       // Load Recent Searches
       try {
         const saved = localStorage.getItem('anju_roulette_recent');
-        if (saved) {
-          state.recentSearches = JSON.parse(saved);
-        } else {
-          state.recentSearches = [
-            { name: '참이슬 (소주)', key: '참이슬', abv: '16.5%' },
-            { name: '시원한 생맥주', key: '생맥주', abv: '4.5%' },
-            { name: '상큼한 하이볼', key: '하이볼', abv: '7.0%' }
-          ];
-        }
+        state.recentSearches = saved ? JSON.parse(saved) : [];
       } catch (e) {
-        state.recentSearches = [
-          { name: '참이슬 (소주)', key: '참이슬', abv: '16.5%' },
-          { name: '시원한 생맥주', key: '생맥주', abv: '4.5%' },
-          { name: '상큼한 하이볼', key: '하이볼', abv: '7.0%' }
-        ];
+        state.recentSearches = [];
       }
       renderRecentSearches();
 
@@ -1096,7 +1085,7 @@
 
       // Match known drink or create smart fallback
       let foundKey = Object.keys(DRINK_DB).find(k =>
-        k === rawName || DRINK_DB[k].name.includes(rawName) || rawName.includes(k)
+        k === rawName || DRINK_DB[k].name === rawName
       );
 
       let drinkObj;
@@ -1131,6 +1120,7 @@
       }
 
       state.selectedDrink = drinkObj;
+      state.isCustomDrink = !foundKey;
       state.recommendedDishes = [];
       state.rouletteDishes = [];
       state.recommendationSources = [];
@@ -1217,7 +1207,10 @@
         const response = await fetch('/api/recommend', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ drink: state.selectedDrink.shortName })
+          body: JSON.stringify({
+            drink: state.selectedDrink.shortName,
+            researchDrink: state.isCustomDrink
+          })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {

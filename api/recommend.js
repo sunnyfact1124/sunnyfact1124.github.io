@@ -172,6 +172,10 @@ module.exports = async function handler(req, res) {
   if (!drink || drink.length > 80) {
     return res.status(400).json({ error: "술 이름을 1~80자로 입력해 주세요." });
   }
+  const researchDrink = body?.researchDrink === true;
+  const drinkResearchInstruction = researchDrink
+    ? "이 술은 목록에 없는 입력입니다. 웹 검색으로 정확한 제품이나 술 종류를 먼저 확인하고, 검색 결과에서 확인되는 재료와 향·맛 특성을 바탕으로 추천하세요. 도수나 특징을 추측하지 말고, 정확한 정보를 찾을 수 없으면 확인 가능한 정보만 사용하세요."
+    : "웹 검색으로 입력된 술의 종류와 특징을 확인한 뒤 추천하세요.";
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
@@ -190,7 +194,7 @@ module.exports = async function handler(req, res) {
         input: [
           {
             role: "system",
-            content: "당신은 한국 술자리 음식 페어링 전문가입니다. 웹 검색 도구를 반드시 사용해 검색한 뒤 답하세요. 입력된 술과 잘 어울리는 서로 다른 한국/대중 안주 5가지를 찾아 추천하고, 실제 검색 근거에 기반해 순위를 매기세요. 검색 결과에 없는 사실이나 존재하지 않는 출처를 만들지 마세요. 점수는 궁합을 설명하기 위한 참고용 점수입니다. 결과는 지정된 JSON 스키마로만 반환하세요."
+            content: `당신은 한국 술자리 음식 페어링 전문가입니다. 웹 검색 도구를 반드시 사용하세요. ${drinkResearchInstruction} 검색 근거에 기반해 입력된 술과 잘 어울리는 서로 다른 한국/대중 안주 5가지를 찾아 순위를 매기세요. 검색 결과에 없는 사실이나 존재하지 않는 출처를 만들지 마세요. 점수는 궁합을 설명하기 위한 참고용 점수입니다. 결과는 지정된 JSON 스키마로만 반환하세요.`
           },
           {
             role: "user",
