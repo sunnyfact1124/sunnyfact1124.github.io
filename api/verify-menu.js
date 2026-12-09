@@ -98,6 +98,7 @@ module.exports = async function handler(req, res) {
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
+  const model = process.env.OPENAI_MODEL || "gpt-6.2-astra";
   try {
     const upstream = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -106,9 +107,10 @@ module.exports = async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-6.2-astra",
+        model,
+        ...(model === "gpt-6.2-astra" ? { reasoning: { effort: "low" } } : {}),
         store: false,
-        tools: [{ type: "web_search", search_context_size: "medium" }],
+        tools: [{ type: "web_search", search_context_size: "low" }],
         tool_choice: "required",
         input: [
           {

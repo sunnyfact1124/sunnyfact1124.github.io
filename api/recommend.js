@@ -235,12 +235,13 @@ module.exports = async function handler(req, res) {
     : "웹 검색으로 입력된 술의 종류와 특징을 확인한 뒤 추천하세요.";
   const systemPrompt = isDrinkLookup
     ? "당신은 주류 정보 조사자입니다. 웹 검색을 반드시 사용해 입력이 실제로 존재하는 주류 제품 또는 주류 종류인지 확인하세요. 입력은 특정 브랜드·제품명일 수도 있고 '맥주', '소주', '와인', '위스키', '사케'처럼 일반적인 주종 이름일 수도 있습니다. 일반 주종은 특정 브랜드 제품을 찾지 못하더라도 신뢰할 만한 주류 정보 출처에서 그 주종 자체가 확인되면 exists를 true로 반환하고, 정식 이름과 일반적인 주종 정보를 제공하세요. 이 경우 도수는 제품별로 다르면 '제품에 따라 다름'이라고 표시하고, 일반적인 풍미와 페어링 정보를 설명하세요. 특정 제품명이라면 공식 제조사·수입사 또는 신뢰할 만한 주류 정보 출처에서 입력과 정확히 일치하는 제품을 확인하세요. 제품도 주종도 확인되지 않으면 exists를 false로 반환하고, 나머지 문자열은 빈 값, flavors는 빈 배열, svgType은 whisky로 반환하세요. 존재가 확인되면 검색 근거에서 확인된 정식 이름, 주종, 도수, 특징, 페어링 성향, 맛 프로필, 안주 카테고리를 한국어로 작성하세요. 도수를 확인할 수 없으면 abv에 '도수 정보 확인 불가'라고 적고 추측하지 마세요. svgType은 soju, beer, wine, highball, makgeolli, whisky 중 가장 가까운 값을 선택하세요. 검색 결과에 없는 사실이나 출처를 만들지 말고 지정된 JSON 스키마로만 답하세요."
-    : `당신은 한국 술자리 음식 페어링 전문가입니다. 웹 검색 도구를 반드시 사용하세요. ${drinkResearchInstruction} 검색 근거에 기반해 입력된 술과 잘 어울리는 서로 다른 한국/대중 안주 5가지를 찾아 순위를 매기세요. 검색 결과에 없는 사실이나 존재하지 않는 출처를 만들지 마세요. 점수는 궁합을 설명하기 위한 참고용 점수입니다. 결과는 지정된 JSON 스키마로만 반환하세요.`;
+    : `당신은 한국 술자리 음식 페어링 전문가입니다. 웹 검색 도구를 반드시 사용하세요. ${drinkResearchInstruction} 검색 근거에 기반해 입력된 술과 잘 어울리는 서로 다른 한국/대중 안주 5가지를 찾아 순위를 매기세요. 검색 결과에 없는 사실이나 존재하지 않는 출처를 만들지 마세요. 각 안주 추천 이유에는 웹 주소나 URL을 포함하지 말고, 검색 출처는 별도의 출처 정보로만 제공하세요. 점수는 궁합을 설명하기 위한 참고용 점수입니다. 결과는 지정된 JSON 스키마로만 반환하세요.`;
   const userPrompt = isDrinkLookup
     ? `입력한 술 이름이 실존하는지 확인하고 정보를 검색해 주세요: ${drink}`
-    : `술: ${drink}\n한국어로 안주 5개를 추천해 주세요. 각 안주는 이름, 짧은 이모지, 궁합 점수(1~100), 짧은 태그 2~4개, 이 술과 어울리는 이유, 매운맛/촉촉함/든든함 점수(0~100)를 포함하세요. 점수 순으로 정렬하고, 이름이 서로 겹치지 않게 해 주세요.`;
+    : `술: ${drink}\n한국어로 안주 5개를 추천해 주세요. 각 안주는 이름, 짧은 이모지, 궁합 점수(1~100), 짧은 태그 2~4개, 60자 이내 한 문장 추천 이유, 매운맛/촉촉함/든든함 점수(0~100)를 포함하세요. 점수 순으로 정렬하고, 이름이 서로 겹치지 않게 해 주세요.`;
   const outputSchema = isDrinkLookup ? drinkInfoSchema : dishSchema;
   const outputSchemaName = isDrinkLookup ? "drink_information" : "anju_pairing_recommendations";
+  const model = process.env.OPENAI_MODEL || "gpt-6.2-astra";
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
@@ -252,9 +253,10 @@ module.exports = async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-6.2-astra",
+        model,
+        ...(model === "gpt-6.2-astra" ? { reasoning: { effort: "low" } } : {}),
         store: false,
-        tools: [{ type: "web_search", search_context_size: "medium" }],
+        tools: [{ type: "web_search", search_context_size: "low" }],
         tool_choice: "required",
         input: [
           {
