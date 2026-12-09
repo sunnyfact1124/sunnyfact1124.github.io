@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>안주 룰렛 | 오늘의 술자리를 더 즐겁게</title>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Pretendard Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --bg-base: #12121A;
@@ -672,7 +673,6 @@
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     // =========================================================================
     // 1. RICH KOREAN DRINK & ANJU DATABASE
@@ -860,6 +860,8 @@
       rouletteDishes: [],
       recommendationSources: [],
       drinkInfoSources: [],
+      drinkVerificationToken: null,
+      drinkVerificationName: null,
       isSpinning: false,
       recentSearches: [],
       currentArea: '현재 위치',
@@ -874,6 +876,32 @@
     };
     let nearbyMap = null;
     let nearbyMarkers = [];
+    let leafletLoadPromise = null;
+
+    function ensureLeafletLoaded() {
+      if (window.L) return Promise.resolve();
+      if (leafletLoadPromise) return leafletLoadPromise;
+
+      const stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      const stylesheetPromise = new Promise((resolve, reject) => {
+        stylesheet.onload = resolve;
+        stylesheet.onerror = () => reject(new Error('지도 스타일을 불러오지 못했습니다.'));
+      });
+
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.async = true;
+      const scriptPromise = new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('지도 라이브러리를 불러오지 못했습니다.'));
+      });
+
+      document.head.append(stylesheet, script);
+      leafletLoadPromise = Promise.all([stylesheetPromise, scriptPromise]);
+      return leafletLoadPromise;
+    }
 
     // =========================================================================
     // 3. CUSTOM SVG ILLUSTRATIONS FOR DRINKS
@@ -1127,6 +1155,8 @@
 
       let drinkObj;
       let drinkSources = [];
+      let drinkVerificationToken = null;
+      let drinkVerificationName = null;
       if (foundKey) {
         drinkObj = DRINK_DB[foundKey];
       } else {
@@ -1166,6 +1196,10 @@
             flavors: data.drink.flavors.map(hideWebAddresses)
           };
           drinkSources = Array.isArray(data.sources) ? data.sources : [];
+          drinkVerificationToken = typeof data.verificationToken === 'string'
+            ? data.verificationToken
+            : null;
+          if (drinkVerificationToken) drinkVerificationName = drinkName;
         } catch (error) {
           input.value = drinkName;
           navigateTo(2);
@@ -1181,6 +1215,8 @@
       input.value = '';
       state.selectedDrink = drinkObj;
       state.isCustomDrink = !foundKey;
+      state.drinkVerificationToken = drinkVerificationToken;
+      state.drinkVerificationName = drinkVerificationName;
       state.recommendedDishes = [];
       state.rouletteDishes = [];
       state.recommendationSources = [];
@@ -1274,8 +1310,11 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            drink: state.selectedDrink.shortName,
-            researchDrink: state.isCustomDrink
+            drink: state.drinkVerificationToken
+              ? state.drinkVerificationName
+              : state.selectedDrink.shortName,
+            researchDrink: state.isCustomDrink,
+            verificationToken: state.drinkVerificationToken
           })
         });
         const data = await response.json().catch(() => ({}));
@@ -1818,8 +1857,14 @@
         }).join('');
       }
 
-      if (typeof L === 'undefined') {
-        status.textContent = `${state.placesStatus} (지도 라이브러리를 불러오지 못했습니다.)`;
+      if (!window.L) {
+        status.textContent = `${state.placesStatus} (지도를 불러오는 중...)`;
+        ensureLeafletLoaded()
+          .then(renderMapAndPubs)
+          .catch(error => {
+            console.error('Leaflet load failed:', error);
+            status.textContent = `${state.placesStatus} (지도를 불러오지 못했습니다.)`;
+          });
         return;
       }
       const mapElement = document.getElementById('neighborhood-map');
