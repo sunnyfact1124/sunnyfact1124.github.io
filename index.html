@@ -355,6 +355,7 @@
             </div>
             <!-- Live Autocomplete Dropdown -->
             <div id="autocomplete-list" class="absolute left-0 right-16 top-full z-30 mt-2 hidden max-h-60 overflow-y-auto rounded-2xl border border-white/15 bg-[#181A26]/95 p-2 shadow-2xl backdrop-blur-xl"></div>
+            <p id="drink-validation-status" class="mt-3 hidden text-center text-sm font-semibold text-amber-300" role="status" aria-live="polite"></p>
           </div>
 
           <!-- 인기 추천 태그 -->
@@ -429,6 +430,7 @@
               </div>
             </div>
           </div>
+          <div id="drink-info-sources" class="hidden mt-5 border-t border-white/10 pt-4"></div>
 
           <!-- Full-width CTA -->
           <div class="mt-8">
@@ -838,9 +840,11 @@
       currentStep: 1,
       selectedDrink: DRINK_DB['참이슬'],
       isCustomDrink: false,
+      isCheckingDrink: false,
       recommendedDishes: [],
       rouletteDishes: [],
       recommendationSources: [],
+      drinkInfoSources: [],
       isSpinning: false,
       recentSearches: [],
       currentArea: '홍대입구역',
@@ -1079,51 +1083,70 @@
       selectDrinkByName(val);
     }
 
-    function selectDrinkByName(rawName) {
-      document.getElementById('autocomplete-list').classList.add('hidden');
-      document.getElementById('drink-search-input').value = '';
+    async function selectDrinkByName(rawName) {
+      if (state.isCheckingDrink) return;
+      const drinkName = String(rawName || '').trim();
+      if (!drinkName) return;
 
-      // Match known drink or create smart fallback
+      const input = document.getElementById('drink-search-input');
+      const status = document.getElementById('drink-validation-status');
+      document.getElementById('autocomplete-list').classList.add('hidden');
+
       let foundKey = Object.keys(DRINK_DB).find(k =>
-        k === rawName || DRINK_DB[k].name === rawName
+        k === drinkName || DRINK_DB[k].name === drinkName
       );
 
       let drinkObj;
+      let drinkSources = [];
       if (foundKey) {
         drinkObj = DRINK_DB[foundKey];
       } else {
-        // Smart fallback based on keywords
-        let base = DRINK_DB['참이슬'];
-        let svgType = 'soju';
-        let cat = '스페셜 주류';
-        let abv = '12.0%';
-        if (rawName.includes('맥주') || rawName.includes('테라') || rawName.includes('켈리') || rawName.includes('버드')) {
-          base = DRINK_DB['생맥주']; svgType = 'beer'; cat = '맥주'; abv = '4.6%';
-        } else if (rawName.includes('와인') || rawName.includes('샴페인')) {
-          base = DRINK_DB['와인']; svgType = 'wine'; cat = '와인'; abv = '13.0%';
-        } else if (rawName.includes('하이볼') || rawName.includes('칵테일') || rawName.includes('진토닉')) {
-          base = DRINK_DB['하이볼']; svgType = 'highball'; cat = '하이볼/칵테일'; abv = '7.5%';
-        } else if (rawName.includes('막걸리') || rawName.includes('동동주') || rawName.includes('청주') || rawName.includes('사케')) {
-          base = DRINK_DB['막걸리']; svgType = 'makgeolli'; cat = '전통주/사케'; abv = '6.5%';
-        } else if (rawName.includes('위스키') || rawName.includes('양주') || rawName.includes('발렌타인') || rawName.includes('조니워커')) {
-          base = DRINK_DB['위스키']; svgType = 'whisky'; cat = '위스키'; abv = '40.0%';
+        state.isCheckingDrink = true;
+        input.disabled = true;
+        status.textContent = '웹에서 술의 실존 여부와 정보를 확인하고 있습니다...';
+        status.classList.remove('hidden');
+
+        try {
+          const response = await fetch('/api/recommend', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'lookup', drink: drinkName })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(data.error || '술 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+          }
+          if (data.drink === null) {
+            input.value = drinkName;
+            navigateTo(2);
+            showToast('실제 존재하는 술인지 확인되지 않았습니다. 술 이름을 확인해 주세요.');
+            return;
+          }
+          if (!data.drink || typeof data.drink !== 'object' || !Array.isArray(data.drink.flavors)) {
+            throw new Error('검색된 술 정보 형식이 올바르지 않습니다. 다시 시도해 주세요.');
+          }
+
+          drinkObj = { ...data.drink, shortName: data.drink.name };
+          drinkSources = Array.isArray(data.sources) ? data.sources : [];
+        } catch (error) {
+          input.value = drinkName;
+          navigateTo(2);
+          showToast(error.message || '술 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+          return;
+        } finally {
+          state.isCheckingDrink = false;
+          input.disabled = false;
+          status.classList.add('hidden');
         }
-        drinkObj = {
-          ...base,
-          name: `${rawName}`,
-          shortName: rawName,
-          category: cat,
-          svgType: svgType,
-          abv: abv,
-          desc: `'${rawName}' 특유의 매력적인 풍미를 살려줄 최적의 술자리 안주 조합을 준비했습니다.`
-        };
       }
 
+      input.value = '';
       state.selectedDrink = drinkObj;
       state.isCustomDrink = !foundKey;
       state.recommendedDishes = [];
       state.rouletteDishes = [];
       state.recommendationSources = [];
+      state.drinkInfoSources = drinkSources;
 
       // Save to recent searches
       state.recentSearches = [
@@ -1177,6 +1200,11 @@
       document.getElementById('drink-flavor-pills').innerHTML = d.flavors.map(f => `
         <span class="rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1 text-xs font-bold text-amber-300">#${f}</span>
       `).join('');
+      renderSourceList(
+        document.getElementById('drink-info-sources'),
+        state.drinkInfoSources,
+        '술 정보 웹 검색 참고 자료'
+      );
     }
 
     function pickRandomDishes() {
@@ -1371,17 +1399,26 @@
     }
 
     function renderRecommendationSources() {
-      const container = document.getElementById('recommendation-sources');
-      const sources = state.recommendationSources.filter(source =>
+      renderSourceList(
+        document.getElementById('recommendation-sources'),
+        state.recommendationSources,
+        'AI 웹 검색 참고 자료'
+      );
+    }
+
+    function renderSourceList(container, sourceList, heading) {
+      const sources = sourceList.filter(source =>
         source && typeof source.url === 'string' && source.url.startsWith('https://')
       );
       if (sources.length === 0) {
         container.innerHTML = '';
+        container.classList.add('hidden');
         return;
       }
 
+      container.classList.remove('hidden');
       container.innerHTML = `
-        <h3 class="mb-2 text-sm font-bold text-amber-300">AI 웹 검색 참고 자료</h3>
+        <h3 class="mb-2 text-sm font-bold text-amber-300">${escapeHtml(heading)}</h3>
         <ul class="flex flex-wrap gap-x-5 gap-y-2">
           ${sources.map(source => `
             <li>

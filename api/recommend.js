@@ -35,6 +35,26 @@ const dishSchema = {
   }
 };
 
+const drinkInfoSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["exists", "name", "category", "abv", "desc", "pairing", "flavors", "categories", "svgType"],
+  properties: {
+    exists: { type: "boolean" },
+    name: { type: "string" },
+    category: { type: "string" },
+    abv: { type: "string" },
+    desc: { type: "string" },
+    pairing: { type: "string" },
+    flavors: { type: "array", items: { type: "string" } },
+    categories: { type: "string" },
+    svgType: {
+      type: "string",
+      enum: ["soju", "beer", "wine", "highball", "makgeolli", "whisky"]
+    }
+  }
+};
+
 function getClientKey(req) {
   const forwardedFor = req.headers["x-forwarded-for"];
   if (typeof forwardedFor === "string" && forwardedFor) {
@@ -145,6 +165,38 @@ function validateDishes(value) {
   return dishes.sort((a, b) => b.score - a.score);
 }
 
+function validateDrinkInfo(value) {
+  if (!value || typeof value.exists !== "boolean") {
+    throw new Error("술 실존 여부를 확인할 수 없습니다.");
+  }
+  if (!value.exists) return null;
+
+  const textFields = ["name", "category", "desc", "pairing", "categories"];
+  if (textFields.some(key => typeof value[key] !== "string" || !value[key].trim())) {
+    throw new Error("검색된 술 정보에 필수 항목이 없습니다.");
+  }
+  const flavors = Array.isArray(value.flavors)
+    ? value.flavors.filter(flavor => typeof flavor === "string" && flavor.trim())
+      .slice(0, 6).map(flavor => flavor.trim().slice(0, 30))
+    : [];
+  if (typeof value.abv !== "string" || !flavors.length ||
+      !drinkInfoSchema.properties.svgType.enum.includes(value.svgType)) {
+    throw new Error("검색된 술 정보의 형식이 올바르지 않습니다.");
+  }
+
+  return {
+    name: value.name.trim().slice(0, 80),
+    category: value.category.trim().slice(0, 50),
+    abv: value.abv.trim().slice(0, 40) || "도수 정보 확인 불가",
+    desc: value.desc.trim().slice(0, 500),
+    pairing: value.pairing.trim().slice(0, 500),
+    flavors,
+    categories: value.categories.trim().slice(0, 200),
+    svgType: value.svgType,
+    dishes: []
+  };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -153,7 +205,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "POST 요청만 사용할 수 있습니다." });
   }
   if (!process.env.OPENAI_API_KEY) {
-    return res.status(503).json({ error: "AI 추천 서버가 아직 설정되지 않았습니다." });
+    return res.status(503).json({ error: "AI 검색 서버가 아직 설정되지 않았습니다." });
   }
   if (isRateLimited(getClientKey(req))) {
     res.setHeader("Retry-After", "60");
@@ -172,10 +224,23 @@ module.exports = async function handler(req, res) {
   if (!drink || drink.length > 80) {
     return res.status(400).json({ error: "술 이름을 1~80자로 입력해 주세요." });
   }
+  const action = body?.action === undefined ? "recommend" : body.action;
+  if (action !== "recommend" && action !== "lookup") {
+    return res.status(400).json({ error: "요청 작업이 올바르지 않습니다." });
+  }
+  const isDrinkLookup = action === "lookup";
   const researchDrink = body?.researchDrink === true;
   const drinkResearchInstruction = researchDrink
     ? "이 술은 목록에 없는 입력입니다. 웹 검색으로 정확한 제품이나 술 종류를 먼저 확인하고, 검색 결과에서 확인되는 재료와 향·맛 특성을 바탕으로 추천하세요. 도수나 특징을 추측하지 말고, 정확한 정보를 찾을 수 없으면 확인 가능한 정보만 사용하세요."
     : "웹 검색으로 입력된 술의 종류와 특징을 확인한 뒤 추천하세요.";
+  const systemPrompt = isDrinkLookup
+    ? "당신은 주류 정보 조사자입니다. 웹 검색을 반드시 사용해 입력이 실제로 존재하는 주류 제품 또는 주류 종류인지 확인하세요. 입력은 특정 브랜드·제품명일 수도 있고 '맥주', '소주', '와인', '위스키', '사케'처럼 일반적인 주종 이름일 수도 있습니다. 일반 주종은 특정 브랜드 제품을 찾지 못하더라도 신뢰할 만한 주류 정보 출처에서 그 주종 자체가 확인되면 exists를 true로 반환하고, 정식 이름과 일반적인 주종 정보를 제공하세요. 이 경우 도수는 제품별로 다르면 '제품에 따라 다름'이라고 표시하고, 일반적인 풍미와 페어링 정보를 설명하세요. 특정 제품명이라면 공식 제조사·수입사 또는 신뢰할 만한 주류 정보 출처에서 입력과 정확히 일치하는 제품을 확인하세요. 제품도 주종도 확인되지 않으면 exists를 false로 반환하고, 나머지 문자열은 빈 값, flavors는 빈 배열, svgType은 whisky로 반환하세요. 존재가 확인되면 검색 근거에서 확인된 정식 이름, 주종, 도수, 특징, 페어링 성향, 맛 프로필, 안주 카테고리를 한국어로 작성하세요. 도수를 확인할 수 없으면 abv에 '도수 정보 확인 불가'라고 적고 추측하지 마세요. svgType은 soju, beer, wine, highball, makgeolli, whisky 중 가장 가까운 값을 선택하세요. 검색 결과에 없는 사실이나 출처를 만들지 말고 지정된 JSON 스키마로만 답하세요."
+    : `당신은 한국 술자리 음식 페어링 전문가입니다. 웹 검색 도구를 반드시 사용하세요. ${drinkResearchInstruction} 검색 근거에 기반해 입력된 술과 잘 어울리는 서로 다른 한국/대중 안주 5가지를 찾아 순위를 매기세요. 검색 결과에 없는 사실이나 존재하지 않는 출처를 만들지 마세요. 점수는 궁합을 설명하기 위한 참고용 점수입니다. 결과는 지정된 JSON 스키마로만 반환하세요.`;
+  const userPrompt = isDrinkLookup
+    ? `입력한 술 이름이 실존하는지 확인하고 정보를 검색해 주세요: ${drink}`
+    : `술: ${drink}\n한국어로 안주 5개를 추천해 주세요. 각 안주는 이름, 짧은 이모지, 궁합 점수(1~100), 짧은 태그 2~4개, 이 술과 어울리는 이유, 매운맛/촉촉함/든든함 점수(0~100)를 포함하세요. 점수 순으로 정렬하고, 이름이 서로 겹치지 않게 해 주세요.`;
+  const outputSchema = isDrinkLookup ? drinkInfoSchema : dishSchema;
+  const outputSchemaName = isDrinkLookup ? "drink_information" : "anju_pairing_recommendations";
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
@@ -194,45 +259,73 @@ module.exports = async function handler(req, res) {
         input: [
           {
             role: "system",
-            content: `당신은 한국 술자리 음식 페어링 전문가입니다. 웹 검색 도구를 반드시 사용하세요. ${drinkResearchInstruction} 검색 근거에 기반해 입력된 술과 잘 어울리는 서로 다른 한국/대중 안주 5가지를 찾아 순위를 매기세요. 검색 결과에 없는 사실이나 존재하지 않는 출처를 만들지 마세요. 점수는 궁합을 설명하기 위한 참고용 점수입니다. 결과는 지정된 JSON 스키마로만 반환하세요.`
+            content: systemPrompt
           },
           {
             role: "user",
-            content: `술: ${drink}\n한국어로 안주 5개를 추천해 주세요. 각 안주는 이름, 짧은 이모지, 궁합 점수(1~100), 짧은 태그 2~4개, 이 술과 어울리는 이유, 매운맛/촉촉함/든든함 점수(0~100)를 포함하세요. 점수 순으로 정렬하고, 이름이 서로 겹치지 않게 해 주세요.`
+            content: userPrompt
           }
         ],
         text: {
           format: {
             type: "json_schema",
-            name: "anju_pairing_recommendations",
+            name: outputSchemaName,
             strict: true,
-            schema: dishSchema
+            schema: outputSchema
           }
         },
-        max_output_tokens: 1800
+        max_output_tokens: isDrinkLookup ? 1200 : 1800
       }),
       signal: controller.signal
     });
 
     if (!upstream.ok) {
       const details = await upstream.text();
-      console.error("OpenAI recommendation request failed:", upstream.status, details.slice(0, 1000));
+      console.error(`OpenAI ${isDrinkLookup ? "drink lookup" : "recommendation"} request failed:`, upstream.status, details.slice(0, 1000));
       return res.status(502).json({ error: "AI 검색에 실패했습니다. 잠시 후 다시 시도해 주세요." });
     }
 
     const response = await upstream.json();
     const outputText = extractText(response);
     if (!outputText) {
-      console.error("OpenAI recommendation response did not contain text.");
-      return res.status(502).json({ error: "AI가 추천 결과를 반환하지 않았습니다. 다시 시도해 주세요." });
+      console.error(`OpenAI ${isDrinkLookup ? "drink lookup" : "recommendation"} response did not contain text.`);
+      return res.status(502).json({
+        error: isDrinkLookup
+          ? "AI가 술 정보 결과를 반환하지 않았습니다. 다시 시도해 주세요."
+          : "AI가 추천 결과를 반환하지 않았습니다. 다시 시도해 주세요."
+      });
     }
 
     let parsed;
     try {
       parsed = JSON.parse(outputText);
     } catch {
-      console.error("OpenAI recommendation response was not valid JSON.");
-      return res.status(502).json({ error: "AI 추천 결과를 읽지 못했습니다. 다시 시도해 주세요." });
+      console.error(`OpenAI ${isDrinkLookup ? "drink lookup" : "recommendation"} response was not valid JSON.`);
+      return res.status(502).json({
+        error: isDrinkLookup
+          ? "검색된 술 정보를 읽지 못했습니다. 다시 시도해 주세요."
+          : "AI 추천 결과를 읽지 못했습니다. 다시 시도해 주세요."
+      });
+    }
+
+    if (isDrinkLookup) {
+      let drinkInfo;
+      try {
+        drinkInfo = validateDrinkInfo(parsed);
+      } catch (error) {
+        console.error("OpenAI drink information validation failed:", error);
+        return res.status(502).json({ error: "검색된 술 정보를 확인하지 못했습니다. 다시 시도해 주세요." });
+      }
+
+      const sources = extractSources(response);
+      if (drinkInfo && sources.length === 0) {
+        return res.status(502).json({ error: "술 정보의 검색 출처를 확인하지 못했습니다. 다시 시도해 주세요." });
+      }
+
+      return res.status(200).json({
+        drink: drinkInfo,
+        sources
+      });
     }
 
     let dishes;
@@ -251,7 +344,7 @@ module.exports = async function handler(req, res) {
     if (error.name === "AbortError") {
       return res.status(504).json({ error: "AI 검색 시간이 초과되었습니다. 다시 시도해 주세요." });
     }
-    console.error("Recommendation API failed:", error);
+    console.error("AI search API failed:", error);
     return res.status(502).json({ error: "AI 추천 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요." });
   } finally {
     clearTimeout(timeout);
