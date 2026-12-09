@@ -1423,7 +1423,7 @@
             <div>
               <h3 class="mb-3 text-xl font-black text-white">${escapeHtml(hideWebAddresses(dish.name))}</h3>
               <div class="flex flex-wrap gap-2">
-                ${dish.tags.map(t => `<span class="rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-[#B0B3C6]">#${escapeHtml(hideWebAddresses(t))}</span>`).join('')}
+                ${dish.tags.filter(t => !/(출처|source|citation|cite|https?:\/\/|www\.)/i.test(t)).map(t => `<span class="rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-[#B0B3C6]">#${escapeHtml(hideWebAddresses(t))}</span>`).join('')}
               </div>
             </div>
             <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-amber-300/90 font-semibold">
