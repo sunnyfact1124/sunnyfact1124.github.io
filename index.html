@@ -1,178 +1,1585 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>안주 룰렛</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>안주 룰렛 | 오늘의 술자리를 더 즐겁게</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
-      color-scheme: light;
+      --bg-base: #12121A;
+      --amber: #FF9500;
+      --neon-orange: #FF5722;
+      --soju-green: #2ECC71;
+      --text-main: #FFFFFF;
+      --text-muted: #B0B3C6;
     }
 
     * {
       box-sizing: border-box;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
     }
 
-    html,
     body {
       margin: 0;
-      min-width: 320px;
-      min-height: 100%;
-    }
-
-    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
       min-height: 100vh;
-      background: #ffffff;
-      color: #ffffff;
-      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    }
-
-    .page {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .page-title {
-      height: 42px;
-      display: flex;
-      align-items: center;
-      padding: 0 23px;
-      border-bottom: 1px solid #d9d9d9;
-      color: #bdbdbd;
-      background: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    main {
-      flex: 1;
-      display: grid;
-      place-items: start center;
-      padding: 16px 23px 22px;
-    }
-
-    .hero {
+      overflow-x: hidden;
       position: relative;
-      width: min(614px, calc(100vw - 46px));
-      aspect-ratio: 614 / 474;
-      overflow: hidden;
-      background:
-        linear-gradient(rgba(17, 25, 53, 0.58), rgba(17, 25, 53, 0.58)),
-        url("https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=1200&q=85")
-          center 56% / cover no-repeat;
     }
 
-    .hero-content {
-      position: absolute;
+    /* Warm blurred Korean pub atmosphere background */
+    .pub-bg {
+      position: fixed;
       inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding-bottom: 12%;
-      text-align: center;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 149, 0, 0.24) 0%, rgba(255, 149, 0, 0) 42%),
+        radial-gradient(circle at 82% 28%, rgba(255, 87, 34, 0.22) 0%, rgba(255, 87, 34, 0) 44%),
+        radial-gradient(circle at 50% 80%, rgba(255, 179, 71, 0.16) 0%, rgba(255, 179, 71, 0) 50%),
+        radial-gradient(circle at 12% 78%, rgba(46, 204, 113, 0.10) 0%, rgba(46, 204, 113, 0) 38%),
+        linear-gradient(160deg, #0E0F17 0%, #171522 48%, #101119 100%);
     }
 
-    h1 {
-      margin: 0 0 54px;
-      color: #ffffff;
-      font-size: clamp(42px, 7vw, 62px);
-      line-height: 1;
-      letter-spacing: -4px;
-      font-weight: 900;
-      text-shadow:
-        3px 3px 0 #111111,
-        -1px -1px 0 #111111,
-        1px -1px 0 #111111,
-        -1px 1px 0 #111111;
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    .start-button {
-      appearance: none;
-      border: 0;
-      padding: 8px 18px;
-      background: transparent;
-      color: #00e500;
-      font-family: Arial Black, Impact, sans-serif;
-      font-size: clamp(42px, 7vw, 58px);
-      line-height: 1;
-      font-style: italic;
-      font-weight: 900;
-      letter-spacing: -3px;
-      text-transform: uppercase;
-      text-shadow:
-        3px 3px 0 #262626,
-        -1px -1px 0 #262626,
-        1px -1px 0 #262626,
-        -1px 1px 0 #262626;
-      cursor: pointer;
-      transition: transform 140ms ease, filter 140ms ease;
+    .bokeh-dot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: 0.32;
+      animation: floatBokeh 14s ease-in-out infinite alternate;
     }
 
-    .start-button:hover {
-      transform: scale(1.06);
-      filter: brightness(1.12);
+    @keyframes floatBokeh {
+      0% { transform: translateY(0px) translateX(0px) scale(1); }
+      100% { transform: translateY(-22px) translateX(16px) scale(1.08); }
     }
 
-    .start-button:active {
-      transform: scale(0.98);
+    /* Dark Glassmorphism Panel */
+    .glass-card {
+      background: rgba(20, 22, 32, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .start-button:focus-visible {
-      outline: 3px solid #ffffff;
-      outline-offset: 5px;
+    .glass-subcard {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: all 0.25s ease;
     }
 
-    @media (max-width: 520px) {
-      .page-title {
-        height: 38px;
-        padding: 0 14px;
-        font-size: 14px;
-      }
-
-      main {
-        padding: 12px 14px 18px;
-      }
-
-      .hero {
-        width: calc(100vw - 28px);
-      }
-
-      h1 {
-        margin-bottom: 34px;
-        letter-spacing: -2px;
-      }
+    .glass-subcard:hover {
+      border-color: rgba(255, 149, 0, 0.55);
+      box-shadow: 0 12px 32px rgba(255, 149, 0, 0.14);
+      transform: translateY(-4px);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .start-button {
-        transition: none;
-      }
+    /* Primary Glowing Amber Button */
+    .btn-amber {
+      background: linear-gradient(135deg, #FF9500 0%, #FF5722 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(255, 149, 0, 0.38);
+      transition: all 0.22s ease;
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(255, 149, 0, 0.52);
+    }
+
+    .btn-amber:active {
+      transform: translateY(0px);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 149, 0, 0.5);
+    }
+
+    /* Slow Spin for Hero Roulette */
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-slow-spin {
+      animation: slowSpin 26s linear infinite;
+    }
+
+    /* View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pulse for User Location Dot */
+    @keyframes mapPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .user-pulse {
+      transform-origin: center;
+      animation: mapPulse 2s ease-out infinite;
+    }
+
+    /* Animated Route Line */
+    @keyframes dashMove {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .route-line {
+      stroke-dasharray: 8 6;
+      animation: dashMove 1s linear infinite;
+    }
+
+    /* Nav Active Underline */
+    .nav-link {
+      position: relative;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #FFFFFF;
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF9500, #FF5722);
+      box-shadow: 0 0 10px rgba(255, 149, 0, 0.8);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 149, 0, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 149, 0, 0.6);
     }
   </style>
 </head>
-<body>
-  <div class="page">
-    <header class="page-title">소개 및 진입</header>
-
-    <main>
-      <section class="hero" aria-label="안주 룰렛 시작 화면">
-        <div class="hero-content">
-          <h1>안주 룰렛</h1>
-          <button class="start-button" id="start-button" type="button">START</button>
-        </div>
-      </section>
-    </main>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Atmospheric Pub Bokeh Background -->
+  <div class="pub-bg"></div>
+  <div class="bokeh-layer" aria-hidden="true">
+    <div class="bokeh-dot" style="width: 260px; height: 260px; top: 8%; left: 10%; background: #FF9500;"></div>
+    <div class="bokeh-dot" style="width: 220px; height: 220px; top: 18%; right: 12%; background: #FF5722; animation-delay: -3s;"></div>
+    <div class="bokeh-dot" style="width: 180px; height: 180px; bottom: 14%; left: 26%; background: #FFB347; animation-delay: -6s;"></div>
+    <div class="bokeh-dot" style="width: 240px; height: 240px; bottom: 10%; right: 20%; background: #FF7A00; animation-delay: -9s;"></div>
+    <div class="bokeh-dot" style="width: 140px; height: 140px; top: 52%; left: 6%; background: #2ECC71; opacity: 0.16; animation-delay: -4s;"></div>
   </div>
 
-  <script>
-    // 다음 페이지가 준비되면 이 값만 새 파일명으로 바꾸면 됩니다.
-    const NEXT_PAGE = "./next.html";
-    const startButton = document.getElementById("start-button");
+  <!-- Fixed Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#12121A]/75 backdrop-blur-xl">
+    <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
+      <!-- Logo -->
+      <button onclick="navigateTo(1)" class="group flex items-center gap-3 focus:outline-none">
+        <span class="relative flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/15 ring-1 ring-amber-400/40 shadow-[0_0_16px_rgba(255,149,0,0.35)] transition-transform group-hover:scale-105">
+          <svg class="h-6 w-6 text-amber-400" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="18" cy="18" r="5" fill="#FF5722"/>
+            <path d="M18 4V13M18 23V32M4 18H13M23 18H32M8.1 8.1L14.5 14.5M21.5 21.5L27.9 27.9M27.9 8.1L21.5 14.5M14.5 21.5L8.1 27.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-white">안주 <span class="text-amber-400">룰렛</span></span>
+      </button>
 
-    startButton.addEventListener("click", () => {
-      window.location.href = NEXT_PAGE;
+      <!-- Navigation Links -->
+      <nav class="flex items-center gap-8 text-sm font-semibold">
+        <button id="nav-intro" onclick="navigateTo(1)" class="nav-link active">소개</button>
+        <button id="nav-recommend" onclick="navigateTo(2)" class="nav-link">안주 추천</button>
+        <button id="nav-map" onclick="navigateTo(6)" class="nav-link">맛집 찾기</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto flex min-h-screen max-w-[1200px] flex-col justify-center px-6 pt-24 pb-12">
+
+    <!-- ==================== STEP 1: 소개 및 진입 ==================== -->
+    <section id="step-1" class="view-section active">
+      <div class="flex flex-col items-center text-center">
+        <!-- Animated Neon Roulette Wheel SVG -->
+        <div class="relative mb-8 flex items-center justify-center">
+          <div class="absolute h-64 w-64 rounded-full bg-amber-500/20 blur-3xl"></div>
+          <!-- Pointer -->
+          <div class="absolute -top-3 z-10 drop-shadow-[0_4px_10px_rgba(255,87,34,0.8)]">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M14 26L4 6H24L14 26Z" fill="#FF5722" stroke="#FFF" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <!-- Rotating Wheel -->
+          <svg class="animate-slow-spin h-56 w-56 drop-shadow-[0_0_28px_rgba(255,149,0,0.45)]" viewBox="0 0 240 240" fill="none">
+            <defs>
+              <linearGradient id="rimGrad" x1="0" y1="0" x2="240" y2="240">
+                <stop offset="0%" stop-color="#FFB347"/>
+                <stop offset="50%" stop-color="#FF9500"/>
+                <stop offset="100%" stop-color="#FF5722"/>
+              </linearGradient>
+            </defs>
+            <circle cx="120" cy="120" r="112" fill="#181924" stroke="url(#rimGrad)" stroke-width="6"/>
+            <!-- 8 Slices -->
+            <path d="M120 120 L120 12 A108 108 0 0 1 196.4 43.6 Z" fill="rgba(255,149,0,0.22)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L196.4 43.6 A108 108 0 0 1 228 120 Z" fill="rgba(255,87,34,0.20)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L228 120 A108 108 0 0 1 196.4 196.4 Z" fill="rgba(46,204,113,0.18)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L196.4 196.4 A108 108 0 0 1 120 228 Z" fill="rgba(255,149,0,0.22)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L120 228 A108 108 0 0 1 43.6 196.4 Z" fill="rgba(255,87,34,0.20)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L43.6 196.4 A108 108 0 0 1 12 120 Z" fill="rgba(46,204,113,0.18)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L12 120 A108 108 0 0 1 43.6 43.6 Z" fill="rgba(255,149,0,0.22)" stroke="rgba(255,255,255,0.14)"/>
+            <path d="M120 120 L43.6 43.6 A108 108 0 0 1 120 12 Z" fill="rgba(255,87,34,0.20)" stroke="rgba(255,255,255,0.14)"/>
+            <!-- Icons on slices -->
+            <text x="150" y="52" font-size="22" text-anchor="middle">🍺</text>
+            <text x="192" y="96" font-size="22" text-anchor="middle">🍗</text>
+            <text x="192" y="156" font-size="22" text-anchor="middle">🍶</text>
+            <text x="150" y="198" font-size="22" text-anchor="middle">🥘</text>
+            <text x="90" y="198" font-size="22" text-anchor="middle">🍷</text>
+            <text x="48" y="156" font-size="22" text-anchor="middle">🍕</text>
+            <text x="48" y="96" font-size="22" text-anchor="middle">🥃</text>
+            <text x="90" y="52" font-size="22" text-anchor="middle">🥟</text>
+            <!-- Rim bulbs -->
+            <circle cx="120" cy="8" r="3" fill="#FFF3C4"/>
+            <circle cx="199" cy="41" r="3" fill="#FFF3C4"/>
+            <circle cx="232" cy="120" r="3" fill="#FFF3C4"/>
+            <circle cx="199" cy="199" r="3" fill="#FFF3C4"/>
+            <circle cx="120" cy="232" r="3" fill="#FFF3C4"/>
+            <circle cx="41" cy="199" r="3" fill="#FFF3C4"/>
+            <circle cx="8" cy="120" r="3" fill="#FFF3C4"/>
+            <circle cx="41" cy="41" r="3" fill="#FFF3C4"/>
+            <!-- Center Hub -->
+            <circle cx="120" cy="120" r="28" fill="#12121A" stroke="url(#rimGrad)" stroke-width="4"/>
+            <text x="120" y="126" fill="#FFB347" font-size="14" font-weight="800" text-anchor="middle">PICK</text>
+          </svg>
+        </div>
+
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-300">
+          <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+          왁자지껄 술자리 맞춤형 페어링 서비스
+        </div>
+        <h1 class="mb-4 text-5xl font-black tracking-tight text-white md:text-6xl">
+          안주 <span class="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">룰렛</span>
+        </h1>
+        <p class="mb-10 max-w-xl text-lg text-[#B0B3C6]">
+          오늘의 술자리를 더 즐겁게! 마시고 있는 술에 딱 맞는 안주를 추천해 드려요
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button onclick="navigateTo(2)" class="btn-amber flex items-center gap-2.5 rounded-2xl px-10 py-4 text-lg">
+            <span>START</span>
+            <span class="text-xl">🍺</span>
+          </button>
+          <button onclick="openServiceModal()" class="btn-glass rounded-2xl px-7 py-4 text-base font-semibold text-white/90">
+            서비스 둘러보기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: 술 이름 입력 창 ==================== -->
+    <section id="step-2" class="view-section">
+      <div class="mx-auto max-w-2xl">
+        <div class="glass-card rounded-3xl p-8 md:p-10">
+          <div class="mb-2 text-center text-xs font-bold uppercase tracking-widest text-amber-400">STEP 01 · DRINK SELECTION</div>
+          <h2 class="mb-7 text-center text-3xl font-extrabold text-white">지금 마시고 있는 술은 무엇인가요?</h2>
+
+          <!-- Search Bar + Autocomplete -->
+          <div class="relative mb-7">
+            <div class="flex items-center gap-3">
+              <div class="relative flex-1">
+                <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B0B3C6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+                </svg>
+                <input
+                  id="drink-search-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="마시고 있는 술을 입력해 주세요 (예: 참이슬, 생맥주, 카스, 하이볼)"
+                  class="w-full rounded-2xl border border-white/15 bg-black/40 py-4 pl-12 pr-4 text-base text-white placeholder-[#7C8098] outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25"
+                />
+              </div>
+              <button
+                id="drink-submit-btn"
+                onclick="handleDrinkSearchSubmit()"
+                title="선택 완료"
+                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF5722] to-[#E53935] text-white shadow-[0_6px_20px_rgba(255,87,34,0.45)] transition hover:scale-105 hover:brightness-110 active:scale-95"
+              >
+                <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+              </button>
+            </div>
+            <!-- Live Autocomplete Dropdown -->
+            <div id="autocomplete-list" class="absolute left-0 right-16 top-full z-30 mt-2 hidden max-h-60 overflow-y-auto rounded-2xl border border-white/15 bg-[#181A26]/95 p-2 shadow-2xl backdrop-blur-xl"></div>
+          </div>
+
+          <!-- 인기 추천 태그 -->
+          <div class="mb-7">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#B0B3C6]">인기 추천 태그</span>
+              <span class="text-xs text-[#7C8098]">클릭하면 바로 선택됩니다</span>
+            </div>
+            <div id="popular-tags" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- 최근 검색 목록 -->
+          <div class="rounded-2xl border border-white/10 bg-black/25 p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#B0B3C6]">최근 검색 목록</span>
+              <button onclick="clearRecentSearches()" class="text-xs text-[#7C8098] transition hover:text-amber-400">초기화</button>
+            </div>
+            <div id="recent-search-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 술 정보 및 설명 창 ==================== -->
+    <section id="step-3" class="view-section">
+      <div class="mx-auto max-w-4xl">
+        <div class="mb-4 flex items-center justify-between">
+          <button onclick="navigateTo(2)" class="flex items-center gap-1.5 text-sm font-semibold text-[#B0B3C6] transition hover:text-white">
+            <span>←</span> 다른 술 선택하기
+          </button>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">STEP 02 · DRINK PROFILE</span>
+        </div>
+
+        <div class="glass-card rounded-3xl p-8 md:p-10">
+          <div class="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+            <!-- Left: Custom SVG Bottle/Glass on Pedestal -->
+            <div class="md:col-span-5 flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-black/40 p-8 relative overflow-hidden">
+              <div id="drink-glow-bg" class="pointer-events-none absolute h-44 w-44 rounded-full bg-amber-500/20 blur-3xl"></div>
+              <div id="drink-svg-container" class="relative z-10 flex h-56 w-56 items-center justify-center"></div>
+              <div class="mt-2 h-3 w-40 rounded-full bg-black/60 blur-md"></div>
+            </div>
+
+            <!-- Right: Drink Info -->
+            <div class="md:col-span-7 flex flex-col justify-between space-y-5">
+              <div>
+                <div class="mb-2 flex flex-wrap items-center gap-2.5">
+                  <span id="drink-category-badge" class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">소주</span>
+                  <span id="drink-abv-badge" class="rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300">16.5%</span>
+                </div>
+                <h2 id="drink-title" class="text-3xl font-black text-white">참이슬 (소주)</h2>
+              </div>
+
+              <div class="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-5">
+                <div>
+                  <div class="text-xs font-semibold text-[#7C8098]">특징</div>
+                  <p id="drink-desc" class="mt-1 text-sm leading-relaxed text-white/90"></p>
+                </div>
+                <div class="border-t border-white/10 pt-3">
+                  <div class="text-xs font-semibold text-[#7C8098]">페어링 성향</div>
+                  <p id="drink-pairing" class="mt-1 text-sm leading-relaxed text-amber-200/95"></p>
+                </div>
+              </div>
+
+              <div>
+                <div class="mb-2 text-xs font-semibold text-[#B0B3C6]">잘 어울리는 맛 프로필</div>
+                <div id="drink-flavor-pills" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div>
+                <div class="mb-1.5 text-xs font-semibold text-[#B0B3C6]">추천 안주 카테고리</div>
+                <p id="drink-categories-text" class="text-sm text-white/85"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full-width CTA -->
+          <div class="mt-8">
+            <button onclick="startRouletteSpin()" class="btn-amber flex w-full items-center justify-center gap-2.5 rounded-2xl py-4 text-lg">
+              <span>안주 룰렛 돌리기!</span>
+              <span class="text-xl">🎯</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: 대표 추천 안주 출력 창 ==================== -->
+    <section id="step-4" class="view-section">
+      <div class="mx-auto max-w-5xl">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="mb-2 flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-amber-400">STEP 03 · ROULETTE RESULT</span>
+              <span id="result-drink-badge" class="rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-0.5 text-xs font-bold text-amber-300">참이슬 · 16.5%</span>
+            </div>
+            <h2 class="text-3xl font-black text-white">🎯 오늘의 추천 안주 룰렛 결과!</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="startRouletteSpin()" class="btn-glass flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold">
+              <span>다시 돌리기</span>
+              <span>↻</span>
+            </button>
+            <button onclick="navigateTo(5)" class="btn-amber flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold">
+              <span>추천 이유 보기</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Horizontal Glass Cards -->
+        <div id="recommended-cards-grid" class="grid grid-cols-1 gap-6 md:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: 추천 이유 설명 창 ==================== -->
+    <section id="step-5" class="view-section">
+      <div class="mx-auto max-w-4xl">
+        <div class="glass-card rounded-3xl p-8 md:p-10">
+          <div class="mb-2 text-center text-xs font-bold uppercase tracking-widest text-amber-400">STEP 04 · PAIRING ANALYSIS</div>
+          <h2 class="mb-8 text-center text-3xl font-black text-white">왜 이 안주들을 추천했을까요?</h2>
+
+          <div id="pairing-reasons-list" class="space-y-4"></div>
+
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+            <button onclick="navigateTo(4)" class="btn-glass rounded-xl px-6 py-3.5 text-sm font-bold">
+              ← 결과로 돌아가기
+            </button>
+            <button onclick="navigateTo(6)" class="btn-amber flex items-center gap-2 rounded-xl px-8 py-3.5 text-base font-bold">
+              <span>근처 가게 찾기</span>
+              <span>📍</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 6: 주소 입력 및 가게 정보 ==================== -->
+    <section id="step-6" class="view-section">
+      <div class="mx-auto max-w-[1160px]">
+        <!-- Top Location Search Bar -->
+        <div class="glass-card mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
+          <div class="flex items-center gap-3">
+            <span class="rounded-xl bg-amber-500/20 px-3.5 py-2 text-xs font-extrabold text-amber-300 ring-1 ring-amber-400/35">내 주변 맛집 찾기</span>
+            <span id="current-area-label" class="text-sm font-semibold text-white/90">현재 위치: 서울 마포구 홍대입구역</span>
+          </div>
+
+          <div class="flex flex-1 flex-wrap items-center justify-end gap-2.5 sm:max-w-xl">
+            <div class="relative flex-1 min-w-[200px]">
+              <input
+                id="location-input"
+                type="text"
+                placeholder="지역 입력 (예: 홍대입구역, 강남역, 신촌역, 건대입구)"
+                class="w-full rounded-xl border border-white/15 bg-black/40 py-2.5 pl-4 pr-4 text-sm text-white placeholder-[#7C8098] outline-none focus:border-amber-400"
+              />
+            </div>
+            <button onclick="searchLocation()" class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF5722] to-[#E53935] text-white shadow-md transition hover:brightness-110" title="지역 검색">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </button>
+            <button onclick="setCurrentLocation()" class="btn-glass flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold">
+              <span>🎯</span>
+              <span>현재 위치로 설정</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Split Screen: Left Map (60%) / Right Pub List (40%) -->
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <!-- Left Map Panel -->
+          <div class="glass-card relative overflow-hidden rounded-3xl p-3 lg:col-span-7">
+            <div class="relative h-[460px] w-full overflow-hidden rounded-2xl bg-[#EEF2F6]">
+              <!-- Interactive Vector Neighborhood Map (Naver Map style) -->
+              <svg id="neighborhood-map" class="h-full w-full" viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice">
+                <!-- Base Land -->
+                <rect width="700" height="460" fill="#F4F5F7"/>
+                <!-- Parks / Green areas -->
+                <path d="M20 20 H185 V130 Q140 150 90 135 L20 120 Z" fill="#D5EDD8"/>
+                <path d="M510 300 H680 V440 H540 Q510 380 510 300 Z" fill="#D5EDD8"/>
+                <circle cx="595" cy="95" r="42" fill="#D5EDD8"/>
+                <!-- River / Stream -->
+                <path d="M-20 385 Q140 330 290 365 T610 320 L720 290" stroke="#A7D3F5" stroke-width="34" fill="none" stroke-linecap="round"/>
+                <!-- City Blocks -->
+                <rect x="215" y="30" width="120" height="80" rx="8" fill="#E6E9EE"/>
+                <rect x="365" y="30" width="140" height="80" rx="8" fill="#E6E9EE"/>
+                <rect x="45" y="165" width="140" height="110" rx="8" fill="#E6E9EE"/>
+                <rect x="215" y="140" width="120" height="110" rx="8" fill="#E6E9EE"/>
+                <rect x="365" y="140" width="145" height="110" rx="8" fill="#E6E9EE"/>
+                <rect x="540" y="160" width="125" height="105" rx="8" fill="#E6E9EE"/>
+                <rect x="220" y="280" width="125" height="65" rx="8" fill="#E6E9EE"/>
+                <rect x="375" y="280" width="110" height="65" rx="8" fill="#E6E9EE"/>
+                <!-- Main Roads -->
+                <path d="M0 125 H700" stroke="#FFFFFF" stroke-width="14"/>
+                <path d="M0 265 H700" stroke="#FFFFFF" stroke-width="16"/>
+                <path d="M200 0 V460" stroke="#FFFFFF" stroke-width="16"/>
+                <path d="M350 0 V460" stroke="#FFFFFF" stroke-width="12"/>
+                <path d="M525 0 V460" stroke="#FFFFFF" stroke-width="14"/>
+                <!-- Road Yellow Accent -->
+                <path d="M0 265 H700" stroke="#FFE082" stroke-width="4" opacity="0.7"/>
+                <path d="M200 0 V460" stroke="#FFE082" stroke-width="4" opacity="0.7"/>
+                <!-- Subway Station Label -->
+                <g transform="translate(200, 265)">
+                  <circle r="11" fill="#2ECC71" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <text y="4" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">2</text>
+                </g>
+                <text id="map-station-text" x="218" y="284" fill="#334155" font-size="12" font-weight="700">홍대입구역</text>
+
+                <!-- Dynamic Walking Route Line -->
+                <path id="map-route-path" d="" fill="none" stroke="#FF5722" stroke-width="4.5" stroke-linecap="round" class="route-line" opacity="0"/>
+
+                <!-- Current User Location Blue Pulse Dot -->
+                <g id="user-location-marker" transform="translate(260, 235)">
+                  <circle r="12" fill="#3B82F6" class="user-pulse"/>
+                  <circle r="8" fill="#2563EB" stroke="#FFFFFF" stroke-width="3"/>
+                </g>
+
+                <!-- Pub Pins Layer (Injected via JS) -->
+                <g id="map-pins-layer"></g>
+              </svg>
+
+              <!-- Floating Route Info Pill -->
+              <div id="map-route-badge" class="pointer-events-none absolute bottom-4 left-4 hidden items-center gap-2 rounded-xl bg-[#12121A]/90 px-4 py-2.5 text-xs font-bold text-white shadow-xl backdrop-blur-md ring-1 ring-amber-400/40">
+                <span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span>
+                <span id="map-route-text">대박포차까지 도보 2분 (150m)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Pub List Panel -->
+          <div class="flex flex-col justify-between gap-4 lg:col-span-5">
+            <div id="pub-cards-list" class="space-y-3.5"></div>
+            <button onclick="navigateTo(4)" class="btn-glass w-full rounded-2xl py-3.5 text-sm font-bold text-white/90">
+              ← 추천 안주 결과로 돌아가기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ROULETTE SPIN MODAL ==================== -->
+  <div id="roulette-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+    <div class="glass-card relative flex w-full max-w-md flex-col items-center rounded-3xl p-8 text-center">
+      <div class="mb-1 text-xs font-bold uppercase tracking-widest text-amber-400">SPINNING ROULETTE</div>
+      <h3 class="mb-6 text-2xl font-black text-white">찰떡 안주를 고르는 중...</h3>
+
+      <div class="relative mb-6 flex items-center justify-center">
+        <!-- Top Pointer -->
+        <div class="absolute -top-3 z-20 drop-shadow-[0_4px_10px_rgba(255,87,34,0.9)]">
+          <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+            <path d="M14 26L4 6H24L14 26Z" fill="#FF5722" stroke="#FFF" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <canvas id="roulette-canvas" width="320" height="320" class="rounded-full shadow-[0_0_40px_rgba(255,149,0,0.4)]"></canvas>
+      </div>
+
+      <p id="roulette-status-text" class="text-sm font-semibold text-amber-300">두근두근! 오늘의 1위 안주는?</p>
+    </div>
+  </div>
+
+  <!-- ==================== SERVICE INFO MODAL ==================== -->
+  <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+    <div class="glass-card relative w-full max-w-lg rounded-3xl p-8">
+      <button onclick="closeServiceModal()" class="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-white/20 hover:text-white">✕</button>
+      <div class="mb-2 text-xs font-bold uppercase tracking-widest text-amber-400">HOW IT WORKS</div>
+      <h3 class="mb-6 text-2xl font-black text-white">안주 룰렛 3단계 이용 방법</h3>
+
+      <div class="space-y-4">
+        <div class="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-lg font-black text-amber-400">1</div>
+          <div>
+            <h4 class="font-bold text-white">마시는 술 선택</h4>
+            <p class="mt-1 text-sm text-[#B0B3C6]">소주, 생맥주, 하이볼, 와인 등 오늘 마시는 술을 검색하거나 태그로 간편하게 선택해요.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-lg font-black text-orange-400">2</div>
+          <div>
+            <h4 class="font-bold text-white">안주 룰렛 돌리기</h4>
+            <p class="mt-1 text-sm text-[#B0B3C6]">주류 페어링 데이터를 바탕으로 룰렛을 돌려 최고의 궁합 TOP 3 안주와 추천 이유를 확인해요.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-lg font-black text-emerald-400">3</div>
+          <div>
+            <h4 class="font-bold text-white">주변 맛집 바로 찾기</h4>
+            <p class="mt-1 text-sm text-[#B0B3C6]">추천받은 안주를 맛있게 파는 내 주변 포차와 호프집을 지도에서 바로 찾고 길찾기까지 한 번에!</p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="closeServiceModal(); navigateTo(2);" class="btn-amber mt-7 w-full rounded-2xl py-3.5 text-base">
+        지금 바로 시작하기 🍺
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. RICH KOREAN DRINK & ANJU DATABASE
+    // =========================================================================
+    const DRINK_DB = {
+      '참이슬': {
+        name: '참이슬 (소주)',
+        shortName: '참이슬',
+        category: '소주',
+        svgType: 'soju',
+        abv: '16.5%',
+        desc: '대나무 숯 정제로 잡미 없이 깔끔하고 시원한 목넘김을 자랑하는 대한민국 대표 소주입니다.',
+        pairing: '소주 특유의 알싸한 끝맛을 부드럽게 감싸주는 얼큰한 국물 요리나 매콤·기름진 안주와 최고의 궁합을 이룹니다.',
+        flavors: ['매운맛', '얼큰한 국물', '기름진 안주', '든든함'],
+        categories: '국물·탕류, 철판볶음, 구이, 튀김류',
+        dishes: [
+          { name: '얼큰 짬뽕탕', emoji: '🥘', score: 98, tags: ['얼큰함', '국물', '해물가득'], grad: 'from-red-600/80 to-orange-700/80', reason: '소주의 알싸한 끝맛을 칼칼하고 진한 해물 국물이 깔끔하게 잡아주어 끊임없이 들어가는 최고의 조합입니다.', stats: { spicy: 88, moist: 96, hearty: 82 } },
+          { name: '철판 치즈닭갈비', emoji: '🍗', score: 92, tags: ['매콤달콤', '치즈폭탄', '든든함'], grad: 'from-orange-500/80 to-amber-700/80', reason: '매콤달콤한 양념과 고소하게 늘어나는 치즈가 참이슬의 깔끔한 목넘김과 환상적인 밸런스를 이룹니다.', stats: { spicy: 74, moist: 58, hearty: 94 } },
+          { name: '직화 불삼겹 숙주볶음', emoji: '🥓', score: 89, tags: ['불향', '아삭함', '고소함'], grad: 'from-amber-600/80 to-stone-700/80', reason: '기름진 삼겹살의 고소함과 아삭한 숙주의 식감이 소주 한 잔의 청량감을 배가시켜 줍니다.', stats: { spicy: 45, moist: 52, hearty: 90 } },
+          { name: '매콤 오돌뼈 & 주먹밥', emoji: '🍙', score: 87, tags: ['오독오독', '매콤', '포차감성'], grad: 'from-rose-600/80 to-red-800/80', reason: '오독오독 씹히는 식감과 화끈한 불맛이 소주를 부르는 정통 포장마차의 대표 안주입니다.', stats: { spicy: 90, moist: 35, hearty: 84 } },
+          { name: '모둠 어묵탕', emoji: '🍢', score: 85, tags: ['따뜻함', '시원한 국물', '가성비'], grad: 'from-amber-500/80 to-yellow-700/80', reason: '시원하고 짭조름한 멸치 육수가 술자리가 길어져도 부담 없이 소주와 어우러집니다.', stats: { spicy: 28, moist: 95, hearty: 70 } }
+        ]
+      },
+      '생맥주': {
+        name: '시원한 생맥주',
+        shortName: '생맥주',
+        category: '맥주',
+        svgType: 'beer',
+        abv: '4.5%',
+        desc: '풍성하고 크리미한 거품과 톡 쏘는 탄산, 청량한 홉의 향이 살아있는 호프집의 영원한 주인공입니다.',
+        pairing: '탄산의 청량감을 극대화해주는 바삭한 튀김류, 짭조름한 마른안주, 풍미 진한 소시지·피자류와 찰떡입니다.',
+        flavors: ['바삭함', '짭조름함', '고소함', '가벼운 안주'],
+        categories: '치킨·튀김, 소시지, 마른안주, 피자',
+        dishes: [
+          { name: '바삭 후라이드 치킨', emoji: '🍗', score: 99, tags: ['치맥진리', '바삭함', '육즙가득'], grad: 'from-amber-500/80 to-orange-700/80', reason: '바삭한 튀김옷의 고소한 기름기를 생맥주의 시원한 탄산이 완벽하게 씻어내는 불패의 조합입니다.', stats: { spicy: 20, moist: 42, hearty: 92 } },
+          { name: '모둠 수제 소시지 & 감자튀김', emoji: '🌭', score: 93, tags: ['짭조름', '육즙팡팡', '호프정석'], grad: 'from-orange-600/80 to-red-700/80', reason: '톡 터지는 짭조름한 소시지와 바삭한 감자튀김은 시원한 생맥주를 끝없이 부르는 정석 안주입니다.', stats: { spicy: 30, moist: 48, hearty: 85 } },
+          { name: '버터구이 먹태 & 청양마요', emoji: '🐟', score: 90, tags: ['고소함', '가벼움', '중독성'], grad: 'from-yellow-600/80 to-amber-800/80', reason: '배부르지 않으면서도 고소하고 알싸한 청양마요 소스가 생맥주의 청량함과 완벽하게 맞물립니다.', stats: { spicy: 40, moist: 22, hearty: 45 } },
+          { name: '페퍼로니 씬 피자', emoji: '🍕', score: 88, tags: ['피맥', '치즈풍미', '바삭도우'], grad: 'from-red-500/80 to-amber-700/80', reason: '얇고 바삭한 도우 위 짭짤한 페퍼로니와 치즈가 맥주의 홉 향을 한층 돋보이게 합니다.', stats: { spicy: 25, moist: 38, hearty: 88 } },
+          { name: '크림 새우 & 양파링', emoji: '🍤', score: 86, tags: ['달콤고소', '탱글새우', '부드러움'], grad: 'from-amber-400/80 to-orange-600/80', reason: '부드러운 크림 소스와 바삭한 새우튀김이 생맥주의 쌉싸름한 끝맛과 조화롭게 어우러집니다.', stats: { spicy: 15, moist: 60, hearty: 76 } }
+        ]
+      },
+      '처음처럼': {
+        name: '처음처럼 (소주)',
+        shortName: '처음처럼',
+        category: '소주',
+        svgType: 'soju',
+        abv: '16.5%',
+        desc: '부드러운 목넘김과 은은한 단맛이 특징으로, 누구나 부담 없이 즐기기 좋은 소주입니다.',
+        pairing: '부드러운 소주 맛을 살려주는 감칠맛 나는 조림, 전골, 그리고 고소한 구이류와 훌륭하게 어울립니다.',
+        flavors: ['감칠맛', '매콤달콤', '따뜻한 국물', '고소함'],
+        categories: '전골·탕류, 구이, 볶음요리',
+        dishes: [
+          { name: '얼큰 곱창전골', emoji: '🍲', score: 97, tags: ['진한국물', '고소함', '소주도둑'], grad: 'from-red-600/80 to-amber-800/80', reason: '진하고 고소한 곱창전골의 감칠맛이 처음처럼의 부드러운 목넘김과 만나 깊은 여운을 남깁니다.', stats: { spicy: 76, moist: 95, hearty: 92 } },
+          { name: '매콤 제육볶음', emoji: '🥩', score: 92, tags: ['불맛', '단짠매콤', '든든함'], grad: 'from-orange-600/80 to-red-700/80', reason: '입에 착 감기는 매콤달콤한 제육볶음은 부드러운 소주와 함께할 때 최고의 만족감을 줍니다.', stats: { spicy: 72, moist: 55, hearty: 90 } },
+          { name: '치즈 계란말이', emoji: '🍳', score: 88, tags: ['부드러움', '포차필수', '고소함'], grad: 'from-yellow-500/80 to-amber-600/80', reason: '폭신하고 고소한 계란말이가 술자리의 속을 편안하게 달래주며 부드럽게 어우러집니다.', stats: { spicy: 10, moist: 65, hearty: 75 } },
+          { name: '국물 닭발 & 계란찜', emoji: '🔥', score: 86, tags: ['화끈함', '콜라겐', '중독성'], grad: 'from-rose-600/80 to-orange-800/80', reason: '화끈한 국물 닭발의 매운맛을 처음처럼 한 잔이 부드럽게 중화시켜 줍니다.', stats: { spicy: 95, moist: 85, hearty: 72 } }
+        ]
+      },
+      '새로': {
+        name: '새로 (제로 슈거 소주)',
+        shortName: '새로',
+        category: '소주',
+        svgType: 'soju',
+        abv: '16.0%',
+        desc: '과당을 사용하지 않아 산뜻하고 깔끔하며, 증류식 소주가 더해져 부드러운 풍미가 살아있습니다.',
+        pairing: '깔끔하고 산뜻한 맛 덕분에 해산물, 담백한 수육, 또는 매콤한 퓨전 안주와 특히 잘 어울립니다.',
+        flavors: ['산뜻함', '담백함', '해산물', '매콤함'],
+        categories: '해산물, 보쌈·수육, 퓨전 포차 안주',
+        dishes: [
+          { name: '연어 사시미 & 타르타르', emoji: '🍣', score: 96, tags: ['부드러움', '신선함', '산뜻함'], grad: 'from-orange-400/80 to-rose-600/80', reason: '입안에서 녹는 기름진 연어의 풍미를 제로 슈거 새로가 깔끔하고 산뜻하게 정리해 줍니다.', stats: { spicy: 12, moist: 78, hearty: 68 } },
+          { name: '바지락 술찜', emoji: '🐚', score: 93, tags: ['시원한국물', '마늘향', '담백함'], grad: 'from-amber-500/80 to-emerald-700/80', reason: '버터와 마늘 향이 어우러진 시원한 바지락 국물이 새로의 깔끔한 맛과 완벽한 조화를 이룹니다.', stats: { spicy: 35, moist: 94, hearty: 65 } },
+          { name: '보쌈 & 무말랭이', emoji: '🥩', score: 89, tags: ['담백함', '야들야들', '든든함'], grad: 'from-stone-600/80 to-amber-800/80', reason: '담백하게 삶아낸 수육과 아삭한 무말랭이가 부담 없는 새로 소주와 찰떡궁합입니다.', stats: { spicy: 38, moist: 62, hearty: 92 } },
+          { name: '명란 치즈 감자전', emoji: '🥞', score: 87, tags: ['짭조름', '바삭쫀득', '트렌디'], grad: 'from-amber-500/80 to-orange-700/80', reason: '짭조름한 명란과 바삭한 감자전의 고소함이 산뜻한 새로와 만나 술자리를 한층 즐겁게 합니다.', stats: { spicy: 22, moist: 40, hearty: 80 } }
+        ]
+      },
+      '카스': {
+        name: '카스 (라거 맥주)',
+        shortName: '카스',
+        category: '맥주',
+        svgType: 'beer',
+        abv: '4.5%',
+        desc: '강렬한 탄산감과 깔끔한 피니시로 어떤 음식과도 시원하게 어우러지는 국민 라거 맥주입니다.',
+        pairing: '강한 탄산이 기름진 맛을 싹 잡아주므로 치킨, 나초, 떡볶이 등 자극적이고 바삭한 안주가 최고입니다.',
+        flavors: ['강한 탄산', '바삭함', '매콤달콤', '짭짤함'],
+        categories: '치킨, 분식 안주, 튀김, 나초',
+        dishes: [
+          { name: '양념 반 후라이드 반 치킨', emoji: '🍗', score: 98, tags: ['국민조합', '바삭달콤', '든든함'], grad: 'from-red-500/80 to-amber-600/80', reason: '카스의 톡 쏘는 강한 탄산이 양념과 후라이드의 풍미를 모두 완벽하게 받쳐줍니다.', stats: { spicy: 45, moist: 50, hearty: 94 } },
+          { name: '로제 떡볶이 & 모둠튀김', emoji: '🌶️', score: 92, tags: ['꾸덕매콤', '바삭튀김', '트렌디'], grad: 'from-orange-500/80 to-rose-600/80', reason: '꾸덕하고 매콤한 로제 소스와 바삭한 튀김에 시원한 카스 한 모금이면 스트레스가 확 풀립니다.', stats: { spicy: 68, moist: 75, hearty: 88 } },
+          { name: '칠리 치즈 나초', emoji: '🌮', score: 88, tags: ['바삭바삭', '짭짤함', '가벼움'], grad: 'from-amber-500/80 to-red-700/80', reason: '수다 떨며 가볍게 집어 먹기 좋은 바삭한 나초와 치즈 소스가 라거 맥주와 찰떡입니다.', stats: { spicy: 35, moist: 30, hearty: 55 } },
+          { name: '갈릭 버터 감자튀김', emoji: '🍟', score: 86, tags: ['단짠단짠', '중독성', '호프필수'], grad: 'from-yellow-500/80 to-amber-700/80', reason: '달콤짭짤한 갈릭 소스가 듬뿍 올라간 감자튀김은 카스의 깔끔한 뒷맛과 환상적으로 어울립니다.', stats: { spicy: 10, moist: 35, hearty: 65 } }
+        ]
+      },
+      '하이볼': {
+        name: '상큼한 하이볼',
+        shortName: '하이볼',
+        category: '하이볼',
+        svgType: 'highball',
+        abv: '7.0%',
+        desc: '위스키의 은은한 오크 향에 레몬의 상큼함과 탄산수의 청량함이 더해진 트렌디한 주류입니다.',
+        pairing: '상큼한 탄산 덕분에 이자카야 스타일의 꼬치구이, 가라아게, 명란 요리, 타코와사비 등과 잘 어울립니다.',
+        flavors: ['상큼함', '불향', '짭조름함', '이자카야'],
+        categories: '야키토리(꼬치), 가라아게, 이자카야 안주',
+        dishes: [
+          { name: '모둠 야키토리 (숯불 꼬치)', emoji: '🍢', score: 98, tags: ['숯불향', '단짠소스', '이자카야'], grad: 'from-amber-600/80 to-stone-800/80', reason: '은은한 숯불 향이 밴 닭꼬치의 짭조름한 맛을 레몬 하이볼의 상큼한 탄산이 깔끔하게 감싸줍니다.', stats: { spicy: 20, moist: 52, hearty: 76 } },
+          { name: '치킨 가라아게 & 유자마요', emoji: '🍗', score: 94, tags: ['겉바속촉', '상큼소스', '인기1위'], grad: 'from-amber-500/80 to-orange-700/80', reason: '육즙 가득한 가라아게에 상큼한 하이볼을 곁들이면 느끼함 없이 무한대로 즐길 수 있습니다.', stats: { spicy: 15, moist: 48, hearty: 82 } },
+          { name: '명란 구이 & 오이 슬라이스', emoji: '🥒', score: 89, tags: ['짭조름', '아삭함', '깔끔함'], grad: 'from-rose-500/80 to-emerald-700/80', reason: '짭조름하고 고소한 명란 구이와 아삭한 오이가 하이볼의 청량감을 한층 끌어올려 줍니다.', stats: { spicy: 25, moist: 45, hearty: 48 } },
+          { name: '명란 크림 우동', emoji: '🍜', score: 87, tags: ['꾸덕함', '고소함', '든든함'], grad: 'from-orange-400/80 to-amber-700/80', reason: '부드럽고 진한 크림 우동의 풍미를 하이볼의 산뜻한 피니시가 균형 있게 잡아줍니다.', stats: { spicy: 22, moist: 82, hearty: 88 } }
+        ]
+      },
+      '막걸리': {
+        name: '시원한 생막걸리',
+        shortName: '막걸리',
+        category: '전통주',
+        svgType: 'makgeolli',
+        abv: '6.0%',
+        desc: '구수하고 부드러운 쌀의 단맛과 은은한 자연 탄산이 살아있는 정겨운 한국 전통주입니다.',
+        pairing: '비 오는 날 생각나는 바삭한 전류, 새콤달콤한 무침, 그리고 매콤한 두부김치와 환상의 궁합을 자랑합니다.',
+        flavors: ['고소함', '새콤달콤', '바삭함', '구수함'],
+        categories: '전·부침개, 두부김치, 골뱅이무침',
+        dishes: [
+          { name: '바삭 해물파전', emoji: '🥞', score: 99, tags: ['비오는날진리', '바삭고소', '해물듬뿍'], grad: 'from-emerald-600/80 to-amber-700/80', reason: '기름에 노릇하게 부쳐낸 파전의 고소함과 막걸리의 달콤·구수한 탄산은 설명이 필요 없는 완벽한 조합입니다.', stats: { spicy: 15, moist: 42, hearty: 85 } },
+          { name: '제육 두부김치', emoji: '🍲', score: 93, tags: ['새콤매콤', '담백두부', '든든함'], grad: 'from-red-600/80 to-amber-700/80', reason: '잘 익은 볶음김치의 새콤매콤한 맛과 따뜻한 두부가 막걸리의 부드러운 목넘김과 절묘하게 어우러집니다.', stats: { spicy: 68, moist: 60, hearty: 88 } },
+          { name: '매콤 골뱅이 소면 무침', emoji: '🍝', score: 90, tags: ['새콤달콤', '쫄깃함', '입맛저격'], grad: 'from-orange-600/80 to-rose-700/80', reason: '새콤달콤하고 아삭한 골뱅이 무침이 막걸리의 은은한 단맛과 만나 술자리의 활력을 더해줍니다.', stats: { spicy: 74, moist: 68, hearty: 80 } },
+          { name: '김치 치즈전', emoji: '🧀', score: 87, tags: ['바삭매콤', '치즈고소', '가성비'], grad: 'from-red-500/80 to-orange-700/80', reason: '매콤한 김치전 위에 고소한 치즈가 더해져 막걸리 한 사발을 부르는 마성의 안주입니다.', stats: { spicy: 62, moist: 38, hearty: 78 } }
+        ]
+      },
+      '와인': {
+        name: '레드 와인',
+        shortName: '와인',
+        category: '와인',
+        svgType: 'wine',
+        abv: '13.5%',
+        desc: '깊은 과실 향과 우아한 탄닌감이 어우러져 술자리에 무드와 풍미를 더해주는 매력적인 와인입니다.',
+        pairing: '풍미가 진한 치즈 플래터, 감바스, 스테이크, 그리고 토마토 베이스의 파스타류와 완벽하게 어울립니다.',
+        flavors: ['풍미가득', '고소함', '담백함', '무드있는'],
+        categories: '치즈 플래터, 감바스, 스테이크, 파스타',
+        dishes: [
+          { name: '하몽 & 치즈 플래터', emoji: '🧀', score: 97, tags: ['와인정석', '짭짤고소', '분위기갑'], grad: 'from-purple-700/80 to-rose-800/80', reason: '고소한 치즈의 유지방과 짭짤한 하몽이 레드 와인의 탄닌감을 부드럽게 감싸 풍미를 극대화합니다.', stats: { spicy: 5, moist: 35, hearty: 62 } },
+          { name: '감바스 알 아히요 & 바게트', emoji: '🍤', score: 93, tags: ['마늘오일', '탱글새우', '바삭바게트'], grad: 'from-amber-600/80 to-red-700/80', reason: '향긋한 마늘 올리브 오일에 적신 바게트와 탱글한 새우가 와인의 깊은 아로마와 환상적으로 어우러집니다.', stats: { spicy: 30, moist: 85, hearty: 74 } },
+          { name: '부채살 큐브 스테이크', emoji: '🥩', score: 91, tags: ['육즙가득', '든든함', '고급안주'], grad: 'from-stone-700/80 to-red-900/80', reason: '풍부한 육즙의 소고기 스테이크는 레드 와인의 묵직한 바디감과 가장 이상적인 페어링을 보여줍니다.', stats: { spicy: 15, moist: 68, hearty: 95 } },
+          { name: '트러플 크림 뇨끼', emoji: '🥔', score: 88, tags: ['트러플향', '쫀득함', '부드러움'], grad: 'from-amber-700/80 to-stone-800/80', reason: '은은한 트러플 향과 쫀득한 뇨끼가 와인의 우아한 여운을 한층 길게 이어줍니다.', stats: { spicy: 10, moist: 75, hearty: 80 } }
+        ]
+      },
+      '위스키': {
+        name: '싱글몰트 위스키',
+        shortName: '위스키',
+        category: '위스키',
+        svgType: 'whisky',
+        abv: '40.0%',
+        desc: '오크통 숙성에서 오는 깊고 진한 바닐라·스모키 향과 묵직한 여운이 돋보이는 증류주입니다.',
+        pairing: '위스키의 복합적인 향을 해치지 않으면서 풍미를 끌어올리는 다크 초콜릿, 견과류, 숙성 치즈, 육포 등이 좋습니다.',
+        flavors: ['스모키', '달콤쌉쌀', '고소함', '깊은여운'],
+        categories: '초콜릿·견과류, 숙성 치즈, 육포, 스테이크',
+        dishes: [
+          { name: '다크 초콜릿 & 훈제 견과류', emoji: '🍫', score: 97, tags: ['달콤쌉쌀', '향극대화', '바정석'], grad: 'from-amber-800/80 to-stone-900/80', reason: '다크 초콜릿의 쌉싸름한 단맛이 위스키의 오크·바닐라 향과 만나 입안에서 완벽하게 녹아듭니다.', stats: { spicy: 5, moist: 20, hearty: 40 } },
+          { name: '수제 육포 & 과일 치즈', emoji: '🥩', score: 92, tags: ['짭조름', '쫄깃함', '깊은풍미'], grad: 'from-orange-800/80 to-stone-900/80', reason: '씹을수록 고소한 수제 육포와 달콤한 과일 치즈가 높은 도수의 위스키를 부드럽게 받쳐줍니다.', stats: { spicy: 18, moist: 25, hearty: 58 } },
+          { name: '스모크 연어 카르파초', emoji: '🍣', score: 88, tags: ['훈제향', '부드러움', '산뜻함'], grad: 'from-rose-700/80 to-amber-800/80', reason: '은은한 훈제 향이 감도는 연어가 위스키의 스모키한 피니시와 놀라울 정도로 잘 어우러집니다.', stats: { spicy: 12, moist: 72, hearty: 64 } },
+          { name: '브리 치즈 구이 & 꿀', emoji: '🧀', score: 86, tags: ['따뜻함', '달콤고소', '무드업'], grad: 'from-amber-600/80 to-yellow-800/80', reason: '따뜻하게 녹인 브리 치즈와 달콤한 꿀이 위스키의 알코올감을 포근하게 감싸줍니다.', stats: { spicy: 5, moist: 68, hearty: 66 } }
+        ]
+      }
+    };
+
+    const POPULAR_TAGS = [
+      { key: '참이슬', label: '참이슬', icon: '🍶' },
+      { key: '생맥주', label: '생맥주', icon: '🍺' },
+      { key: '처음처럼', label: '처음처럼', icon: '🍶' },
+      { key: '새로', label: '새로', icon: '🌿' },
+      { key: '카스', label: '카스', icon: '🍻' },
+      { key: '하이볼', label: '하이볼', icon: '🥃' },
+      { key: '막걸리', label: '막걸리', icon: '🥣' },
+      { key: '와인', label: '와인', icon: '🍷' },
+      { key: '위스키', label: '위스키', icon: '🥃' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      currentStep: 1,
+      selectedDrink: DRINK_DB['참이슬'],
+      recommendedDishes: [],
+      recentSearches: [],
+      currentArea: '홍대입구역',
+      pubs: [],
+      selectedPubIndex: 0
+    };
+
+    // =========================================================================
+    // 3. CUSTOM SVG ILLUSTRATIONS FOR DRINKS
+    // =========================================================================
+    function getDrinkSVG(type) {
+      switch (type) {
+        case 'soju':
+          return `
+            <svg viewBox="0 0 180 220" class="h-52 w-52 drop-shadow-[0_14px_24px_rgba(46,204,113,0.35)]">
+              <defs>
+                <linearGradient id="sojuGlass" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1E8449"/>
+                  <stop offset="35%" stop-color="#2ECC71"/>
+                  <stop offset="70%" stop-color="#27AE60"/>
+                  <stop offset="100%" stop-color="#145A32"/>
+                </linearGradient>
+              </defs>
+              <!-- Cap -->
+              <rect x="74" y="18" width="32" height="16" rx="4" fill="#F8FAFC"/>
+              <rect x="74" y="30" width="32" height="4" fill="#CBD5E1"/>
+              <!-- Neck -->
+              <path d="M77 34 H103 L106 76 C116 86 124 98 124 114 V192 C124 200 118 206 110 206 H70 C62 206 56 200 56 192 V114 C56 98 64 86 74 76 Z" fill="url(#sojuGlass)"/>
+              <!-- Highlight -->
+              <path d="M68 112 V190" stroke="rgba(255,255,255,0.32)" stroke-width="5" stroke-linecap="round"/>
+              <!-- Label -->
+              <rect x="62" y="122" width="56" height="54" rx="8" fill="#FFFFFF" opacity="0.95"/>
+              <circle cx="90" cy="143" r="10" fill="#2ECC71" opacity="0.22"/>
+              <text x="90" y="147" text-anchor="middle" fill="#1E8449" font-size="11" font-weight="900">SOJU</text>
+              <rect x="74" y="160" width="32" height="4" rx="2" fill="#CBD5E1"/>
+            </svg>`;
+        case 'beer':
+          return `
+            <svg viewBox="0 0 200 220" class="h-52 w-52 drop-shadow-[0_14px_24px_rgba(255,149,0,0.4)]">
+              <defs>
+                <linearGradient id="beerLiquid" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#D97706"/>
+                  <stop offset="40%" stop-color="#F59E0B"/>
+                  <stop offset="75%" stop-color="#FBBF24"/>
+                  <stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+              </defs>
+              <!-- Handle -->
+              <path d="M138 92 H158 C168 92 174 100 174 112 V154 C174 166 168 174 158 174 H138" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="12" stroke-linecap="round"/>
+              <!-- Mug Body -->
+              <rect x="46" y="68" width="94" height="134" rx="14" fill="url(#beerLiquid)" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+              <!-- Glass Bottom -->
+              <rect x="46" y="182" width="94" height="20" rx="10" fill="rgba(255,255,255,0.3)"/>
+              <!-- Bubbles -->
+              <circle cx="72" cy="155" r="3" fill="rgba(255,255,255,0.55)"/>
+              <circle cx="98" cy="135" r="4" fill="rgba(255,255,255,0.5)"/>
+              <circle cx="114" cy="162" r="2.5" fill="rgba(255,255,255,0.55)"/>
+              <circle cx="84" cy="115" r="3" fill="rgba(255,255,255,0.5)"/>
+              <!-- Foam -->
+              <path d="M40 72 C36 52 54 40 70 46 C78 32 104 32 114 44 C132 38 148 52 144 72 C142 82 130 82 122 78 C114 96 98 94 94 78 C84 84 68 84 62 76 C52 82 42 80 40 72 Z" fill="#FFFBEB"/>
+            </svg>`;
+        case 'wine':
+          return `
+            <svg viewBox="0 0 180 220" class="h-52 w-52 drop-shadow-[0_14px_24px_rgba(190,18,60,0.4)]">
+              <defs>
+                <linearGradient id="wineBottle" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#3B0718"/>
+                  <stop offset="40%" stop-color="#7F1D1D"/>
+                  <stop offset="100%" stop-color="#270610"/>
+                </linearGradient>
+              </defs>
+              <rect x="78" y="14" width="24" height="26" rx="3" fill="#991B1B"/>
+              <path d="M78 40 H102 V74 C118 84 124 98 124 118 V196 C124 202 118 206 112 206 H68 C62 206 56 202 56 196 V118 C56 98 62 84 78 74 Z" fill="url(#wineBottle)"/>
+              <path d="M68 118 V192" stroke="rgba(255,255,255,0.22)" stroke-width="4" stroke-linecap="round"/>
+              <rect x="64" y="118" width="52" height="58" rx="4" fill="#FEF3C7"/>
+              <text x="90" y="146" text-anchor="middle" fill="#7F1D1D" font-size="11" font-weight="800">WINE</text>
+              <rect x="74" y="156" width="32" height="3" rx="1.5" fill="#B45309" opacity="0.5"/>
+            </svg>`;
+        case 'highball':
+          return `
+            <svg viewBox="0 0 180 220" class="h-52 w-52 drop-shadow-[0_14px_24px_rgba(251,191,36,0.35)]">
+              <defs>
+                <linearGradient id="hbGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="100%" stop-color="#F59E0B"/>
+                </linearGradient>
+              </defs>
+              <!-- Glass -->
+              <path d="M52 44 H128 L120 198 C119 203 115 206 110 206 H70 C65 206 61 203 60 198 Z" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+              <!-- Liquid -->
+              <path d="M56 76 H124 L117 192 H63 Z" fill="url(#hbGrad)" opacity="0.9"/>
+              <!-- Ice Cubes -->
+              <rect x="68" y="84" width="24" height="24" rx="5" fill="rgba(255,255,255,0.55)" transform="rotate(-8 80 96)"/>
+              <rect x="92" y="108" width="22" height="22" rx="5" fill="rgba(255,255,255,0.5)" transform="rotate(10 103 119)"/>
+              <rect x="70" y="138" width="24" height="24" rx="5" fill="rgba(255,255,255,0.45)" transform="rotate(6 82 150)"/>
+              <!-- Lemon Slice -->
+              <circle cx="118" cy="54" r="18" fill="#FDE047" stroke="#FEF9C3" stroke-width="3"/>
+              <path d="M118 36 V72 M100 54 H136" stroke="#FEF9C3" stroke-width="1.5"/>
+            </svg>`;
+        case 'makgeolli':
+          return `
+            <svg viewBox="0 0 180 220" class="h-52 w-52 drop-shadow-[0_14px_24px_rgba(255,255,255,0.22)]">
+              <rect x="74" y="18" width="32" height="14" rx="4" fill="#16A34A"/>
+              <path d="M77 32 H103 L108 66 C122 76 128 92 128 112 V192 C128 200 122 206 112 206 H68 C58 206 52 200 52 192 V112 C52 92 58 76 72 66 Z" fill="#F8FAFC"/>
+              <rect x="52" y="114" width="76" height="44" fill="#22C55E" opacity="0.18"/>
+              <text x="90" y="141" text-anchor="middle" fill="#15803D" font-size="13" font-weight="900">막걸리</text>
+              <path d="M64 106 V190" stroke="rgba(0,0,0,0.06)" stroke-width="5" stroke-linecap="round"/>
+            </svg>`;
+        default: // whisky
+          return `
+            <svg viewBox="0 0 180 220" class="h-52 w-52 drop-shadow-[0_14px_24px_rgba(217,119,6,0.4)]">
+              <defs>
+                <linearGradient id="whiskyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D97706"/>
+                  <stop offset="100%" stop-color="#78350F"/>
+                </linearGradient>
+              </defs>
+              <path d="M44 74 H136 L128 194 C127 201 122 206 115 206 H65 C58 206 53 201 52 194 Z" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+              <path d="M49 116 H131 L125 186 H55 Z" fill="url(#whiskyGrad)"/>
+              <rect x="74" y="124" width="34" height="34" rx="6" fill="rgba(255,255,255,0.42)" transform="rotate(12 91 141)"/>
+              <rect x="54" y="186" width="72" height="16" rx="4" fill="rgba(255,255,255,0.28)"/>
+            </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & STEP MANAGEMENT
+    // =========================================================================
+    function navigateTo(step) {
+      state.currentStep = step;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`step-${step}`);
+      if (target) target.classList.add('active');
+
+      // Update Nav active state
+      document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+      if (step === 1) document.getElementById('nav-intro').classList.add('active');
+      else if (step >= 2 && step <= 5) document.getElementById('nav-recommend').classList.add('active');
+      else if (step === 6) document.getElementById('nav-map').classList.add('active');
+
+      // Step-specific renders
+      if (step === 2) {
+        renderRecentSearches();
+        setTimeout(() => document.getElementById('drink-search-input').focus(), 100);
+      } else if (step === 3) {
+        renderDrinkInfo();
+      } else if (step === 4) {
+        if (state.recommendedDishes.length === 0) pickRandomDishes();
+        renderRecommendations();
+      } else if (step === 5) {
+        if (state.recommendedDishes.length === 0) pickRandomDishes();
+        renderPairingReasons();
+      } else if (step === 6) {
+        if (state.recommendedDishes.length === 0) pickRandomDishes();
+        generatePubsForArea(state.currentArea);
+        renderMapAndPubs();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. STEP 2: SEARCH, AUTOCOMPLETE, TAGS, LOCALSTORAGE
+    // =========================================================================
+    function initStep2() {
+      // Popular Tags
+      const tagsContainer = document.getElementById('popular-tags');
+      tagsContainer.innerHTML = POPULAR_TAGS.map(t => `
+        <button onclick="selectDrinkByName('${t.key}')" class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-white/90 transition hover:border-amber-400/60 hover:bg-amber-500/15 hover:text-amber-200">
+          <span>${t.icon}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      // Load Recent Searches
+      try {
+        const saved = localStorage.getItem('anju_roulette_recent');
+        if (saved) {
+          state.recentSearches = JSON.parse(saved);
+        } else {
+          state.recentSearches = [
+            { name: '참이슬 (소주)', key: '참이슬', abv: '16.5%' },
+            { name: '시원한 생맥주', key: '생맥주', abv: '4.5%' },
+            { name: '상큼한 하이볼', key: '하이볼', abv: '7.0%' }
+          ];
+        }
+      } catch (e) {
+        state.recentSearches = [
+          { name: '참이슬 (소주)', key: '참이슬', abv: '16.5%' },
+          { name: '시원한 생맥주', key: '생맥주', abv: '4.5%' },
+          { name: '상큼한 하이볼', key: '하이볼', abv: '7.0%' }
+        ];
+      }
+      renderRecentSearches();
+
+      // Input Events
+      const input = document.getElementById('drink-search-input');
+      const autoBox = document.getElementById('autocomplete-list');
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) {
+          autoBox.classList.add('hidden');
+          return;
+        }
+        const matches = Object.keys(DRINK_DB).filter(k =>
+          k.toLowerCase().includes(q) ||
+          DRINK_DB[k].name.toLowerCase().includes(q) ||
+          DRINK_DB[k].category.toLowerCase().includes(q)
+        );
+        if (matches.length === 0) {
+          autoBox.innerHTML = `
+            <button onclick="selectDrinkByName('${escapeHtml(input.value.trim())}')" class="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-amber-500/20">
+              <span><strong>"${escapeHtml(input.value.trim())}"</strong> (으)로 직접 추천받기</span>
+              <span class="text-xs text-amber-400">Enter ↵</span>
+            </button>`;
+        } else {
+          autoBox.innerHTML = matches.map(k => `
+            <button onclick="selectDrinkByName('${k}')" class="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm text-white hover:bg-amber-500/20">
+              <span class="font-semibold">${DRINK_DB[k].name}</span>
+              <span class="text-xs text-[#B0B3C6]">${DRINK_DB[k].category} · ${DRINK_DB[k].abv}</span>
+            </button>
+          `).join('');
+        }
+        autoBox.classList.remove('hidden');
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleDrinkSearchSubmit();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !autoBox.contains(e.target)) {
+          autoBox.classList.add('hidden');
+        }
+      });
+    }
+
+    function handleDrinkSearchSubmit() {
+      const val = document.getElementById('drink-search-input').value.trim();
+      if (!val) {
+        showToast('마시고 있는 술 이름을 입력하거나 아래 태그를 선택해 주세요!');
+        return;
+      }
+      selectDrinkByName(val);
+    }
+
+    function selectDrinkByName(rawName) {
+      document.getElementById('autocomplete-list').classList.add('hidden');
+      document.getElementById('drink-search-input').value = '';
+
+      // Match known drink or create smart fallback
+      let foundKey = Object.keys(DRINK_DB).find(k =>
+        k === rawName || DRINK_DB[k].name.includes(rawName) || rawName.includes(k)
+      );
+
+      let drinkObj;
+      if (foundKey) {
+        drinkObj = DRINK_DB[foundKey];
+      } else {
+        // Smart fallback based on keywords
+        let base = DRINK_DB['참이슬'];
+        let svgType = 'soju';
+        let cat = '스페셜 주류';
+        let abv = '12.0%';
+        if (rawName.includes('맥주') || rawName.includes('테라') || rawName.includes('켈리') || rawName.includes('버드')) {
+          base = DRINK_DB['생맥주']; svgType = 'beer'; cat = '맥주'; abv = '4.6%';
+        } else if (rawName.includes('와인') || rawName.includes('샴페인')) {
+          base = DRINK_DB['와인']; svgType = 'wine'; cat = '와인'; abv = '13.0%';
+        } else if (rawName.includes('하이볼') || rawName.includes('칵테일') || rawName.includes('진토닉')) {
+          base = DRINK_DB['하이볼']; svgType = 'highball'; cat = '하이볼/칵테일'; abv = '7.5%';
+        } else if (rawName.includes('막걸리') || rawName.includes('동동주') || rawName.includes('청주') || rawName.includes('사케')) {
+          base = DRINK_DB['막걸리']; svgType = 'makgeolli'; cat = '전통주/사케'; abv = '6.5%';
+        } else if (rawName.includes('위스키') || rawName.includes('양주') || rawName.includes('발렌타인') || rawName.includes('조니워커')) {
+          base = DRINK_DB['위스키']; svgType = 'whisky'; cat = '위스키'; abv = '40.0%';
+        }
+        drinkObj = {
+          ...base,
+          name: `${rawName}`,
+          shortName: rawName,
+          category: cat,
+          svgType: svgType,
+          abv: abv,
+          desc: `'${rawName}' 특유의 매력적인 풍미를 살려줄 최적의 술자리 안주 조합을 준비했습니다.`
+        };
+      }
+
+      state.selectedDrink = drinkObj;
+      state.recommendedDishes = [];
+
+      // Save to recent searches
+      state.recentSearches = [
+        { name: drinkObj.name, key: drinkObj.shortName, abv: drinkObj.abv },
+        ...state.recentSearches.filter(item => item.key !== drinkObj.shortName)
+      ].slice(0, 4);
+      try {
+        localStorage.setItem('anju_roulette_recent', JSON.stringify(state.recentSearches));
+      } catch (e) {}
+
+      navigateTo(3);
+    }
+
+    function renderRecentSearches() {
+      const container = document.getElementById('recent-search-list');
+      if (state.recentSearches.length === 0) {
+        container.innerHTML = `<div class="py-2 text-center text-xs text-[#7C8098]">최근 검색 내역이 없습니다.</div>`;
+        return;
+      }
+      container.innerHTML = state.recentSearches.map(item => `
+        <button onclick="selectDrinkByName('${escapeHtml(item.key)}')" class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-white/85 transition hover:bg-white/[0.06] hover:text-white">
+          <span class="flex items-center gap-2.5">
+            <span class="text-amber-400/80">🕒</span>
+            <span class="font-medium">${escapeHtml(item.name)}</span>
+          </span>
+          <span class="text-xs font-semibold text-[#7C8098]">${escapeHtml(item.abv)} →</span>
+        </button>
+      `).join('');
+    }
+
+    function clearRecentSearches() {
+      state.recentSearches = [];
+      try { localStorage.removeItem('anju_roulette_recent'); } catch (e) {}
+      renderRecentSearches();
+      showToast('최근 검색 목록을 초기화했습니다.');
+    }
+
+    // =========================================================================
+    // 6. STEP 3: DRINK INFO & INTERACTIVE CANVAS ROULETTE SPIN
+    // =========================================================================
+    function renderDrinkInfo() {
+      const d = state.selectedDrink;
+      document.getElementById('drink-svg-container').innerHTML = getDrinkSVG(d.svgType);
+      document.getElementById('drink-category-badge').textContent = d.category;
+      document.getElementById('drink-abv-badge').textContent = `도수 ${d.abv}`;
+      document.getElementById('drink-title').textContent = d.name;
+      document.getElementById('drink-desc').textContent = d.desc;
+      document.getElementById('drink-pairing').textContent = d.pairing;
+      document.getElementById('drink-categories-text').textContent = d.categories;
+
+      document.getElementById('drink-flavor-pills').innerHTML = d.flavors.map(f => `
+        <span class="rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1 text-xs font-bold text-amber-300">#${f}</span>
+      `).join('');
+    }
+
+    function pickRandomDishes() {
+      const pool = [...state.selectedDrink.dishes];
+      // Shuffle pool to get fresh top 3
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.recommendedDishes = pool.slice(0, 3).sort((a, b) => b.score - a.score);
+    }
+
+    function startRouletteSpin() {
+      const modal = document.getElementById('roulette-modal');
+      const canvas = document.getElementById('roulette-canvas');
+      const statusText = document.getElementById('roulette-status-text');
+      const ctx = canvas.getContext('2d');
+
+      pickRandomDishes();
+      const slices = state.selectedDrink.dishes;
+      const numSlices = slices.length;
+      const sliceAngle = (2 * Math.PI) / numSlices;
+      const colors = ['#FF9500', '#FF5722', '#2ECC71', '#E67E22', '#D35400', '#F39C12'];
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      statusText.textContent = '두근두근! 오늘의 찰떡 안주를 고르는 중...';
+
+      let startTime = null;
+      const duration = 2200; // 2.2 seconds
+      const totalRotation = Math.PI * 10 + Math.random() * Math.PI * 2;
+
+      function drawWheel(rotation) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = 148;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < numSlices; i++) {
+          const start = rotation + i * sliceAngle;
+          const end = start + sliceAngle;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, start, end);
+          ctx.closePath();
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fill();
+          ctx.strokeStyle = '#12121A';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Text
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + sliceAngle / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 13px Pretendard, sans-serif';
+          const label = slices[i].name.length > 8 ? slices[i].name.slice(0, 8) + '..' : slices[i].name;
+          ctx.fillText(`${slices[i].emoji} ${label}`, radius - 16, 5);
+          ctx.restore();
+        }
+
+        // Outer Rim
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#FFF3C4';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Center Hub
+        ctx.beginPath();
+        ctx.arc(cx, cy, 26, 0, 2 * Math.PI);
+        ctx.fillStyle = '#12121A';
+        ctx.fill();
+        ctx.strokeStyle = '#FF9500';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      function animate(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Cubic ease-out
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentRotation = eased * totalRotation;
+
+        drawWheel(currentRotation);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          statusText.textContent = `🎉 1위 안주 [${state.recommendedDishes[0].name}] 당첨!`;
+          setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            navigateTo(4);
+          }, 550);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 7. STEP 4: TOP 3 RECOMMENDATIONS
+    // =========================================================================
+    function renderRecommendations() {
+      const d = state.selectedDrink;
+      document.getElementById('result-drink-badge').textContent = `${d.name} · ${d.abv}`;
+
+      const grid = document.getElementById('recommended-cards-grid');
+      grid.innerHTML = state.recommendedDishes.map((dish, idx) => `
+        <div class="glass-card glass-subcard flex flex-col overflow-hidden rounded-3xl">
+          <!-- Visual Header -->
+          <div class="relative flex h-44 items-center justify-center bg-gradient-to-br ${dish.grad} p-6">
+            <div class="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-xs font-extrabold text-amber-300 backdrop-blur-md">
+              ${idx + 1}위 · 궁합 ${dish.score}%
+            </div>
+            <div class="text-7xl drop-shadow-[0_12px_18px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:scale-110">
+              ${dish.emoji}
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="flex flex-1 flex-col justify-between p-6">
+            <div>
+              <h3 class="mb-3 text-xl font-black text-white">${dish.name}</h3>
+              <div class="flex flex-wrap gap-2">
+                ${dish.tags.map(t => `<span class="rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-[#B0B3C6]">#${t}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-amber-300/90 font-semibold">
+              <span>${d.shortName} 추천 페어링</span>
+              <span>★ ${(4.6 + (2 - idx) * 0.15).toFixed(1)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. STEP 5: PAIRING REASONS & FLAVOR PROFILE BARS
+    // =========================================================================
+    function renderPairingReasons() {
+      const list = document.getElementById('pairing-reasons-list');
+      list.innerHTML = state.recommendedDishes.map((dish, idx) => `
+        <div class="grid grid-cols-1 items-center gap-6 rounded-2xl border border-white/10 bg-black/25 p-5 md:grid-cols-12">
+          <!-- Left: Icon + Name + Reason -->
+          <div class="flex items-start gap-4 md:col-span-7">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${dish.grad} text-3xl shadow-lg">
+              ${dish.emoji}
+            </div>
+            <div>
+              <div class="mb-1 flex items-center gap-2">
+                <span class="rounded-md bg-amber-500/20 px-2 py-0.5 text-xs font-extrabold text-amber-300">${idx + 1}위</span>
+                <h4 class="text-lg font-bold text-white">${dish.name}</h4>
+              </div>
+              <p class="text-sm leading-relaxed text-[#B0B3C6]">${dish.reason}</p>
+            </div>
+          </div>
+
+          <!-- Right: Animated Horizontal Bars -->
+          <div class="space-y-2.5 md:col-span-5">
+            ${renderStatBar('매운맛', dish.stats.spicy)}
+            ${renderStatBar('국물/촉촉함', dish.stats.moist)}
+            ${renderStatBar('든든함', dish.stats.hearty)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStatBar(label, value) {
+      return `
+        <div class="flex items-center gap-3 text-xs">
+          <span class="w-20 shrink-0 font-semibold text-[#B0B3C6]">${label}</span>
+          <div class="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+            <div class="h-full rounded-full bg-gradient-to-r from-[#FF9500] to-[#FF5722] transition-all duration-700" style="width: ${value}%"></div>
+          </div>
+          <span class="w-8 text-right font-bold text-amber-300">${value}%</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. STEP 6: LOCATION SEARCH, VECTOR MAP & NEARBY PUBS
+    // =========================================================================
+    function generatePubsForArea(areaName) {
+      const cleanArea = areaName.replace(/\s+/g, '');
+      const topAnju = state.recommendedDishes[0]?.name || '얼큰 짬뽕탕';
+      const secondAnju = state.recommendedDishes[1]?.name || '철판 치즈닭갈비';
+      const thirdAnju = state.recommendedDishes[2]?.name || '바삭 후라이드 치킨';
+
+      state.pubs = [
+        {
+          rank: 1,
+          name: `${cleanArea.slice(0, 2)} 대박포차`,
+          specialty: `${topAnju} 전문`,
+          rating: '4.8',
+          distance: '150m',
+          walkMin: 2,
+          phone: '02-332-8841',
+          x: 345,
+          y: 165
+        },
+        {
+          rank: 2,
+          name: '청춘포차',
+          specialty: `${secondAnju} 전문`,
+          rating: '4.7',
+          distance: '320m',
+          walkMin: 5,
+          phone: '02-314-5520',
+          x: 470,
+          y: 235
+        },
+        {
+          rank: 3,
+          name: '한잔호프',
+          specialty: `${thirdAnju} 전문`,
+          rating: '4.6',
+          distance: '450m',
+          walkMin: 7,
+          phone: '02-325-1904',
+          x: 155,
+          y: 145
+        }
+      ];
+      state.selectedPubIndex = 0;
+    }
+
+    function renderMapAndPubs() {
+      document.getElementById('current-area-label').textContent = `현재 위치: ${state.currentArea}`;
+      document.getElementById('map-station-text').textContent = state.currentArea;
+
+      // Render SVG Pins
+      const pinsLayer = document.getElementById('map-pins-layer');
+      pinsLayer.innerHTML = state.pubs.map((pub, idx) => {
+        const isSelected = idx === state.selectedPubIndex;
+        const scale = isSelected ? 'scale(1.18)' : 'scale(1)';
+        return `
+          <g transform="translate(${pub.x}, ${pub.y})" onclick="selectPub(${idx})" style="cursor: pointer;">
+            <g style="transform: ${scale}; transition: transform 0.2s ease;">
+              <!-- Pin Shadow -->
+              <ellipse cx="0" cy="4" rx="10" ry="4" fill="rgba(0,0,0,0.22)"/>
+              <!-- 3D-style Red Pin -->
+              <path d="M0 0 C-14 -14 -16 -24 -16 -32 A16 16 0 1 1 16 -32 C16 -24 14 -14 0 0 Z" fill="${isSelected ? '#FF3B30' : '#EF4444'}" stroke="#FFFFFF" stroke-width="2.5"/>
+              <circle cx="0" cy="-32" r="6" fill="#FFFFFF"/>
+              <!-- Label Pill -->
+              <rect x="-44" y="-68" width="88" height="22" rx="11" fill="${isSelected ? '#12121A' : 'rgba(18,18,26,0.82)'}" stroke="${isSelected ? '#FF9500' : 'rgba(255,255,255,0.25)'}" stroke-width="1.5"/>
+              <text x="0" y="-53" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">${pub.name}</text>
+            </g>
+          </g>
+        `;
+      }).join('');
+
+      // Render Pub Cards
+      const list = document.getElementById('pub-cards-list');
+      list.innerHTML = state.pubs.map((pub, idx) => {
+        const isSelected = idx === state.selectedPubIndex;
+        return `
+          <div onclick="selectPub(${idx})" class="glass-card cursor-pointer rounded-2xl p-5 transition ${isSelected ? 'border-amber-400/70 ring-1 ring-amber-400/40 shadow-[0_0_24px_rgba(255,149,0,0.18)]' : 'hover:border-white/25'}">
+            <div class="mb-2 flex items-start justify-between">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded-md bg-amber-500/20 px-2 py-0.5 text-xs font-extrabold text-amber-300">${pub.rank}위</span>
+                  <h4 class="text-lg font-bold text-white">${pub.name}</h4>
+                </div>
+                <p class="mt-1 text-xs text-[#B0B3C6]">${pub.specialty} · <span class="text-white/80 font-semibold">${pub.distance}</span> (도보 ${pub.walkMin}분)</p>
+              </div>
+              <span class="rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-400">★ ${pub.rating}</span>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-2.5">
+              <button onclick="event.stopPropagation(); copyPubPhone('${pub.name}', '${pub.phone}')" class="btn-glass flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold">
+                <span>📞</span>
+                <span>전화 (${pub.phone})</span>
+              </button>
+              <button onclick="event.stopPropagation(); selectPub(${idx}, true)" class="btn-amber flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold">
+                <span>📍</span>
+                <span>길찾기</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      drawRouteToPub(state.selectedPubIndex);
+    }
+
+    function selectPub(idx, showNotice = false) {
+      state.selectedPubIndex = idx;
+      renderMapAndPubs();
+      if (showNotice) {
+        const pub = state.pubs[idx];
+        showToast(`${pub.name}까지 도보 ${pub.walkMin}분 (${pub.distance}) 경로를 지도에 표시했습니다.`);
+      }
+    }
+
+    function drawRouteToPub(idx) {
+      const pub = state.pubs[idx];
+      const routePath = document.getElementById('map-route-path');
+      const badge = document.getElementById('map-route-badge');
+      const badgeText = document.getElementById('map-route-text');
+      if (!pub) return;
+
+      // User dot is at (260, 235)
+      const ux = 260, uy = 235;
+      const midX = pub.x;
+      const midY = uy;
+      routePath.setAttribute('d', `M ${ux} ${uy} L ${midX} ${midY} L ${pub.x} ${pub.y}`);
+      routePath.setAttribute('opacity', '1');
+
+      badgeText.textContent = `${pub.name}까지 도보 ${pub.walkMin}분 (${pub.distance})`;
+      badge.classList.remove('hidden');
+      badge.classList.add('flex');
+    }
+
+    function searchLocation() {
+      const input = document.getElementById('location-input');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('검색할 지역명을 입력해 주세요 (예: 강남역, 홍대입구역)');
+        return;
+      }
+      state.currentArea = val;
+      generatePubsForArea(val);
+      renderMapAndPubs();
+      showToast(`'${val}' 주변 추천 맛집을 불러왔습니다.`);
+    }
+
+    function setCurrentLocation() {
+      state.currentArea = '서울 마포구 홍대입구역';
+      document.getElementById('location-input').value = '';
+      generatePubsForArea('홍대입구역');
+      renderMapAndPubs();
+      showToast('현재 위치를 홍대입구역으로 설정했습니다.');
+    }
+
+    function copyPubPhone(pubName, phone) {
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = phone;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`${pubName} 전화번호(${phone})가 복사되었습니다!`);
+      } catch (e) {
+        showToast(`${pubName} 전화번호: ${phone}`);
+      }
+    }
+
+    // =========================================================================
+    // 10. MODALS, TOASTS & UTILITIES
+    // =========================================================================
+    function openServiceModal() {
+      const m = document.getElementById('service-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeServiceModal() {
+      const m = document.getElementById('service-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 rounded-2xl border border-amber-400/40 bg-[#181A26]/95 px-5 py-3.5 text-sm font-semibold text-white shadow-2xl backdrop-blur-xl transition-all duration-300';
+      toast.innerHTML = `<span class="text-amber-400">✦</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Location input Enter key
+    document.getElementById('location-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchLocation();
+    });
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      initStep2();
     });
   </script>
 </body>
